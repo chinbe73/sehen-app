@@ -1,9 +1,7 @@
 # Sehen
 
-Öffentliche, statische Bedienoberfläche der barrierearmen iPad-App. Die geschützte Dokumenterkennung läuft getrennt über eine Netlify Function; Zugangsdaten sind nicht in diesem Repository enthalten.
+Öffentliche Bereitstellung der barrierearmen iPad-Web-App. Dieses Repo enthält die veröffentlichte Version. Entwickelt und geprüft wird im privaten Arbeitsrepo.
 
-## Für eine spätere Ausbaustufe vorgemerkt
+[Sehen auf dem iPad öffnen](https://chinbe73.github.io/sehen-app/)
 
-- Dokumenttypen ergänzend erkennen, ohne den optimierten Artikelmodus zu verändern.
-- Rezepte anhand mehrerer Strukturmerkmale erkennen und Zutatenlisten sowie Arbeitsschritte passend darstellen und vorlesen.
-- Vor der Umsetzung mit unterschiedlichen echten Rezeptseiten testen, insbesondere ein- und zweispaltige Layouts, Mengenangaben und Rezepte mit Bildern.
+Die App verwendet Azure für Dokumenterkennung und Vorlesen sowie optional OneDrive für Hörbücher.
