@@ -321,6 +321,7 @@
         overflow: hidden;
       }
       .daily-actions {
+        position: relative;
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-template-rows: repeat(2, minmax(0, 1fr));
@@ -348,6 +349,37 @@
       }
       .daily-actions .archive {
         background: #a5edff;
+      }
+      .home-admin {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 1;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+      .home-admin summary {
+        display: block;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .home-admin summary::-webkit-details-marker { display: none; }
+      .home-admin summary:focus-visible {
+        outline: 3px solid #172133;
+        outline-offset: 2px;
+      }
+      .home-admin button {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: calc(100% + 6px);
+        min-height: 44px;
+        white-space: nowrap;
+        box-shadow: 0 2px 10px #17213333;
       }
       .home-tile .pictogram {
         width: min(56%, 18dvh, 140px);
@@ -462,9 +494,11 @@
         width: 100%;
         height: auto;
       }
-      #archiveSaveZip {
+      #archiveSaveZip,
+      #archiveShareZip {
         display: grid;
         place-items: center;
+        width: 100%;
         min-height: 56px;
         padding: 10px;
         background: #075b3b;
@@ -472,6 +506,13 @@
         border-radius: 12px;
         font-weight: 800;
         text-align: center;
+      }
+      #archiveShareZip:not(.hidden) + #archiveSaveZip {
+        min-height: 44px;
+        margin-top: 6px;
+        background: #fff;
+        color: #17334d;
+        border: 1px solid #7890a6;
       }
       body.home-open #dailyStatus {
         display: none;
@@ -1392,6 +1433,10 @@
           <button id="dailyArchive" class="home-tile archive" aria-label="Liste der bisherigen Scans"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-list"></use></svg></button>
           <button id="dailyMagnifier" class="home-tile magnify" aria-label="Lupe"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-loupe"></use></svg></button>
           <button id="dailyBook" class="home-tile book" aria-label="Hörbuch"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-headphones"></use></svg></button>
+          <details id="homeAdmin" class="home-admin">
+            <summary aria-label="Verwaltung"></summary>
+            <button id="openAdmin" type="button">Verwaltung öffnen</button>
+          </details>
         </div>
         <div id="dailyResultWorkspace" class="workflow daily-workflow hidden">
           <div
@@ -1444,6 +1489,12 @@
                 <button id="archiveImportStart" type="button" disabled>LESEEINTRAG ERSTELLEN</button>
                 <p id="archiveImportStatus" class="status" role="status" hidden></p>
               </details>
+              <details id="archiveZipImport">
+                <summary>ZIP importieren</summary>
+                <label for="archiveZipFile">Ein Sehen-Archivpaket auswählen</label>
+                <input id="archiveZipFile" type="file" accept=".zip,application/zip" />
+                <p id="archiveZipImportStatus" class="status" role="status" hidden></p>
+              </details>
             </div>
             <div id="archiveActionPanel">
               <p id="archiveStatus" class="status" role="status" hidden></p>
@@ -1459,7 +1510,8 @@
                 </div>
               </div>
               <div id="archiveTransfers">
-                <a id="archiveSaveZip" class="hidden" download>ZIP SPEICHERN</a>
+                <button id="archiveShareZip" type="button" class="hidden">ZIP TEILEN</button>
+                <a id="archiveSaveZip" class="hidden" download>ZIP HERUNTERLADEN</a>
                 <button id="archiveConfirmDelete" class="danger hidden">ENDGÜLTIG LÖSCHEN</button>
                 <button id="archiveCancelDelete" class="hidden">ABBRECHEN</button>
                 <button id="archiveList" class="hidden">ZUR LISTE</button>
@@ -2770,23 +2822,20 @@
             );
           return key;
         }
-        function hasIllustratedColumns(bodyBoxes, widestFigure, lineHeight) {
-          // A sidebar or a small photo beside the text is common in ordinary articles.
-          // Look for parallel body columns and a picture clearly wider than either column.
+        function hasTextColumns(bodyBoxes, lineHeight) {
           return bodyBoxes.some((left) => bodyBoxes.some((right) => {
             const overlap = Math.min(left.y1, right.y1) - Math.max(left.y0, right.y0);
             if (right.x0 <= left.x1 || overlap < 2 * lineHeight) return false;
             const leftWidth = left.x1 - left.x0, rightWidth = right.x1 - right.x0,
               widerColumn = Math.max(leftWidth, rightWidth);
-            return Math.min(leftWidth, rightWidth) >= widerColumn * (2 / 3) &&
-              widestFigure >= widerColumn * 1.5;
+            return Math.min(leftWidth, rightWidth) >= widerColumn * (2 / 3);
           }));
         }
         // Reading rules run in order: check questionable line breaks, order
         // the text and images, join continuations, then complete sentence ends.
         function magazineParagraphs(result, uprightRegionBox) {
           const page = result.pages?.[0];
-          if (result.pages?.length !== 1 || (result.figures?.length || 0) < 2) return null;
+          if (result.pages?.length !== 1) return null;
           const paragraphs = result.paragraphs || [],
             metrics = new Map(),
             bodyBoxes = [],
@@ -2806,15 +2855,13 @@
           }
           if (bodyLineHeights.length < 3) return null;
           bodyLineHeights.sort((a, b) => a - b);
-          const lineHeight = bodyLineHeights[Math.floor(bodyLineHeights.length / 2)],
-            widestFigure = Math.max(...result.figures.map((figure) => {
-              const box = uprightRegionBox(figure.boundingRegions?.[0]);
-              return box ? box.x1 - box.x0 : 0;
-            }));
-          if (!hasIllustratedColumns(bodyBoxes, widestFigure, lineHeight)) return null;
+          const lineHeight = bodyLineHeights[Math.floor(bodyLineHeights.length / 2)];
+          if (!hasTextColumns(bodyBoxes, lineHeight)) return null;
           const styles = new Map(),
             aligned = (first, second) => Math.abs(first.x0 - second.x0) <= lineHeight * 0.9;
-          let startsArticle = false;
+          const firstText = paragraphs.find((paragraph) =>
+            !["pageHeader", "pageFooter", "pageNumber", "footnote"].includes(paragraph.role));
+          let startsArticle = firstText?.role === "title";
           for (const [index, paragraph] of paragraphs.entries()) {
             const measured = metrics.get(paragraph),
               next = metrics.get(paragraphs[index + 1]);
@@ -2845,12 +2892,10 @@
             const preceding = metrics.get(paragraphs[index - 1]);
             if (paragraph.role === "sectionHeading" ||
                 (!paragraph.role && (!preceding || !aligned(box, preceding.box) ||
-                  box.y0 - preceding.box.y1 >= lineHeight)))
+                  box.y0 - preceding.box.y1 >= lineHeight * 0.9)))
               styles.set(paragraph, "subheading");
           }
-          // A standalone picture-heavy page without a header or a compact
-          // subheading stays on the established layout path.
-          return styles.size ? { styles, metrics, lineHeight, startsArticle } : null;
+          return { styles, metrics, lineHeight, startsArticle };
         }
         function magazineColumnContinues(previous, current, lineHeight) {
           const oldBox = previous.lastBox, newBox = current.box;
@@ -3086,15 +3131,10 @@
                 .filter((paragraph) => {
                   if (!paragraph.box || paragraph.box.pageNumber !== box.pageNumber)
                     return false;
-                  if (magazine && (
-                    paragraph.magazineStyle ||
-                    paragraph.lineCount < 1 ||
-                    paragraph.lineCount > 2 ||
-                    paragraph.text.length > 140
-                  )) return false;
-                  const overlap = horizontalOverlap(box, paragraph.box),
+                  const figureWidth = box.x1 - box.x0,
+                    overlap = horizontalOverlap(box, paragraph.box),
                     minWidth = Math.min(
-                      box.x1 - box.x0,
+                      figureWidth,
                       paragraph.box.x1 - paragraph.box.x0,
                     ),
                     centerDistance = Math.abs(
@@ -3102,6 +3142,18 @@
                         (paragraph.box.x0 + paragraph.box.x1) / 2,
                     ),
                     gap = paragraph.box.y0 - box.y1;
+                  if (magazine) {
+                    if (paragraph.role !== "paragraph" || paragraph.signature || paragraph.magazineStyle)
+                      return false;
+                    // A longer caption needs a close, nearly flush fit under its own image.
+                    const shortCaption = paragraph.lineCount >= 1 && paragraph.lineCount <= 2 &&
+                      paragraph.text.length <= 140;
+                    const fittedCaption = paragraph.lineCount >= 3 && paragraph.lineCount <= 5 &&
+                      paragraph.text.length <= 220 && Math.abs(gap) <= magazine.lineHeight * 0.5 &&
+                      Math.abs(box.x0 - paragraph.box.x0) <= magazine.lineHeight * 0.5 &&
+                      Math.abs(box.x1 - paragraph.box.x1) <= magazine.lineHeight * 0.5;
+                    if (!shortCaption && !fittedCaption) return false;
+                  }
                   return (
                     paragraph.offset >= figure.offset &&
                     overlap >= minWidth * 0.45 &&
@@ -4417,16 +4469,30 @@
         }
         function clearArchiveDownload() {
           archiveZipGeneration++;
-          const link = $("archiveSaveZip");
+          const link = $("archiveSaveZip"), shareButton = $("archiveShareZip");
+          shareButton.classList.add("hidden");
+          shareButton.onclick = null;
+          shareButton.disabled = false;
           link.classList.add("hidden");
           link.removeAttribute("href");
           if (archiveZipUrl) URL.revokeObjectURL(archiveZipUrl);
           archiveZipUrl = "";
         }
+        const archiveCrcTable = Uint32Array.from({ length: 256 }, (_, index) => {
+          let crc = index;
+          for (let bit = 0; bit < 8; bit++)
+            crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+          return crc;
+        });
+        function archiveCrc32(bytes) {
+          let crc = 0xffffffff;
+          for (const byte of bytes)
+            crc = archiveCrcTable[(crc ^ byte) & 255] ^ (crc >>> 8);
+          return (crc ^ 0xffffffff) >>> 0;
+        }
         // Stored ZIP entries keep the existing JPEG and MP3 data intact.
         async function buildArchiveZip(files, createdAt) {
           const encoder = new TextEncoder(),
-            crcTable = new Uint32Array(256),
             parts = [],
             directory = [],
             date = new Date(createdAt),
@@ -4434,12 +4500,6 @@
               ((date.getUTCMonth() + 1) << 5) | date.getUTCDate(),
             dosTime = (date.getUTCHours() << 11) |
               (date.getUTCMinutes() << 5) | (date.getUTCSeconds() >> 1);
-          for (let index = 0; index < crcTable.length; index++) {
-            let crc = index;
-            for (let bit = 0; bit < 8; bit++)
-              crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
-            crcTable[index] = crc;
-          }
           let offset = 0, directorySize = 0;
           const header = (size, signature) => {
             const bytes = new Uint8Array(size);
@@ -4454,10 +4514,7 @@
               central = header(46, 0x02014b50);
             if (offset + directorySize + size + 76 + 2 * name.length + 22 > 0xffffffff)
               throw new Error("Das Archivpaket ist zu gross für einen ZIP-Export.");
-            let crc = 0xffffffff;
-            for (const byte of new Uint8Array(await blob.arrayBuffer()))
-              crc = crcTable[(crc ^ byte) & 255] ^ (crc >>> 8);
-            crc = (crc ^ 0xffffffff) >>> 0;
+            const crc = archiveCrc32(new Uint8Array(await blob.arrayBuffer()));
             local.view.setUint16(4, 20, true);
             local.view.setUint16(6, 0x800, true);
             local.view.setUint16(10, dosTime, true);
@@ -4489,6 +4546,7 @@
               ["scan.json", json({
                 title: entry.title,
                 createdAt: new Date(entry.createdAt).toISOString(),
+                ...(entry.originalCreatedAt ? { originalCreatedAt: entry.originalCreatedAt } : {}),
                 sourceCommit: entry.sourceCommit ?? null,
                 reprocessedAt: entry.reprocessedAt ?? null,
                 pageCount: entry.pages.length,
@@ -4515,6 +4573,24 @@
           }
           return files;
         }
+        async function shareArchiveZip(file, generation) {
+          const button = $("archiveShareZip");
+          button.disabled = true;
+          try {
+            await navigator.share({ files: [file] });
+            if (generation === archiveZipGeneration)
+              showArchiveStatus("ZIP an den Teilen-Dialog übergeben.", "success");
+          } catch (error) {
+            if (generation === archiveZipGeneration) {
+              if (error.name === "AbortError")
+                showArchiveStatus("Teilen beendet. Du kannst das ZIP erneut teilen oder herunterladen.");
+              else
+                showArchiveStatus("Teilen ist hier fehlgeschlagen (" + error.name + "). Versuche «ZIP herunterladen».", "warning");
+            }
+          } finally {
+            if (generation === archiveZipGeneration) button.disabled = false;
+          }
+        }
         async function prepareArchiveDownload(id, button) {
           clearArchiveDeletion();
           clearArchiveDownload();
@@ -4536,13 +4612,21 @@
               return;
             }
             archiveZipUrl = URL.createObjectURL(zip);
-            const link = $("archiveSaveZip"),
-              stamp = new Date(entry.createdAt).toISOString().slice(0, 19).replace(/:/g, "-");
+            const link = $("archiveSaveZip"), shareButton = $("archiveShareZip"),
+              stamp = new Date(entry.createdAt).toISOString().slice(0, 19).replace(/:/g, "-"),
+              file = new File([zip], "sehen-scan-" + stamp + ".zip", { type: zip.type }),
+              canShare = navigator.share && navigator.canShare?.({ files: [file] });
             link.href = archiveZipUrl;
-            link.download = "sehen-scan-" + stamp + ".zip";
+            link.download = file.name;
             link.classList.remove("hidden");
-            showArchiveStatus("ZIP-Datei bereit. Tippe auf «ZIP speichern».", "success");
-            link.focus();
+            if (canShare) {
+              shareButton.onclick = () => shareArchiveZip(file, generation);
+              shareButton.classList.remove("hidden");
+            }
+            showArchiveStatus(canShare
+              ? "ZIP bereit. Tippe auf «ZIP teilen» und wähle im iPad-Dialog «In Dateien sichern»."
+              : "ZIP bereit. Dieser Browser bietet für das ZIP nur den Download an.", "success");
+            (canShare ? shareButton : link).focus();
           } catch (error) {
             if (generation === archiveZipGeneration)
               showArchiveStatus("ZIP-Export fehlgeschlagen. " + error.message, "error");
@@ -4975,6 +5059,143 @@
           $("archiveImportStatus").hidden = !message;
           if (message) setStatus("archiveImportStatus", message, kind);
         }
+        async function readArchiveZipFiles(zip, signal) {
+          const invalid = new Error("Die Datei ist kein vollständiges Sehen-Archivpaket."),
+            endOffset = zip.size - 22;
+          if (endOffset < 0) throw invalid;
+          const end = new DataView(await zip.slice(endOffset).arrayBuffer()),
+            count = end.getUint16(10, true),
+            directoryOffset = end.getUint32(16, true);
+          if (end.getUint32(0, true) !== 0x06054b50 || end.getUint32(4, true) !== 0 ||
+              end.getUint16(8, true) !== count || count < 5 || count > 40 ||
+              directoryOffset + end.getUint32(12, true) !== endOffset ||
+              end.getUint16(20, true) !== 0) throw invalid;
+          const files = new Map(), decoder = new TextDecoder("utf-8", { fatal: true });
+          let offset = 0;
+          for (let index = 0; index < count; index++) {
+            if (signal.aborted) throw signal.reason;
+            if (offset + 30 > directoryOffset) throw invalid;
+            const header = new DataView(await zip.slice(offset, offset + 30).arrayBuffer()),
+              flags = header.getUint16(6, true),
+              nameLength = header.getUint16(26, true),
+              size = header.getUint32(18, true),
+              nameStart = offset + 30,
+              dataStart = nameStart + nameLength + header.getUint16(28, true);
+            if (header.getUint32(0, true) !== 0x04034b50 || (flags & ~0x800) ||
+                header.getUint16(8, true) !== 0 || header.getUint32(22, true) !== size ||
+                dataStart + size > directoryOffset || !nameLength || nameLength > 32) throw invalid;
+            const name = decoder.decode(await zip.slice(nameStart, nameStart + nameLength).arrayBuffer());
+            if (files.has(name) || !/^(?:scan\.json|lesetext\.txt|vorlesen\.mp3|zeitmarken\.json|fotos\/seite-\d{2}\.jpg|(?:layout|azure)\/seite-\d{2}\.json)$/.test(name))
+              throw invalid;
+            const blob = zip.slice(dataStart, dataStart + size);
+            if (archiveCrc32(new Uint8Array(await blob.arrayBuffer())) !== header.getUint32(14, true))
+              throw new Error("Eine Datei im ZIP ist beschädigt.");
+            files.set(name, blob);
+            offset = dataStart + size;
+          }
+          if (offset !== directoryOffset) throw invalid;
+          return files;
+        }
+        async function restoreArchiveZip(zip, signal) {
+          const files = await readArchiveZipFiles(zip, signal);
+          const file = (name) => {
+            const blob = files.get(name);
+            if (!blob) throw new Error("Im ZIP fehlt «" + name + "».");
+            return blob;
+          };
+          const json = async (name) => JSON.parse(await file(name).text()),
+            metadata = await json("scan.json"),
+            text = await file("lesetext.txt").text(),
+            count = metadata?.pageCount,
+            originalDate = metadata?.originalCreatedAt || metadata?.createdAt,
+            hasAudio = files.has("vorlesen.mp3");
+          if (typeof metadata?.title !== "string" || !text.trim() || !Number.isFinite(Date.parse(originalDate)) ||
+              !Number.isInteger(count) || count < 1 || count > 12 ||
+              files.size !== 2 + 3 * count + (hasAudio ? 2 : 0))
+            throw new Error("Das Archivpaket enthält unvollständige Scandaten.");
+          const pages = [];
+          for (let number = 1; number <= count; number++) {
+            if (signal.aborted) throw signal.reason;
+            const name = "seite-" + String(number).padStart(2, "0"),
+              photo = file("fotos/" + name + ".jpg"),
+              signature = new Uint8Array(await photo.slice(0, 2).arrayBuffer()),
+              layout = await json("layout/" + name + ".json"),
+              rawResponse = await json("azure/" + name + ".json");
+            if (signature[0] !== 255 || signature[1] !== 216 || typeof layout?.text !== "string" ||
+                (layout.blocks != null && (!Array.isArray(layout.blocks) || layout.blocks.some((block) =>
+                  !block || !["heading", "paragraph", "aside", "figure"].includes(block.kind) ||
+                  (block.kind !== "figure" && typeof block.text !== "string") ||
+                  (block.caption != null && typeof block.caption !== "string")))))
+              throw new Error("Foto oder Layout der Aufnahme " + number + " ist ungültig.");
+            const image = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.onerror = () => reject(reader.error);
+              reader.readAsDataURL(photo.slice(0, photo.size, "image/jpeg"));
+            });
+            pages.push({ image, layout, rawResponse });
+          }
+          let recording = null;
+          if (hasAudio) {
+            const { startIndex, timings } = await json("zeitmarken.json"),
+              audio = file("vorlesen.mp3");
+            if (!audio.size || !Number.isSafeInteger(startIndex) || startIndex < 0 ||
+                !Array.isArray(timings) || !timings.length || timings.some((mark) =>
+                  !Number.isFinite(mark?.time) || mark.time < 0 || !Number.isSafeInteger(mark.offset) ||
+                  mark.offset < 0 || !Number.isSafeInteger(mark.characterLength) || mark.characterLength < 1))
+              throw new Error("Audio oder Zeitmarken im ZIP sind ungültig.");
+            recording = archiveRecording(startIndex, audio, timings);
+          }
+          return {
+            entry: {
+              id: crypto.randomUUID(),
+              createdAt: Date.now(),
+              originalCreatedAt: new Date(originalDate).toISOString(),
+              title: metadata.title,
+              pageCount: count,
+              pages,
+              text,
+              diagnostics: typeof metadata.diagnostics === "string" ? metadata.diagnostics : "",
+              events: Array.isArray(metadata.events) ? metadata.events.filter((event) => typeof event === "string") : [],
+              sourceCommit: typeof metadata.sourceCommit === "string" ? metadata.sourceCommit : null,
+              reprocessedAt: typeof metadata.reprocessedAt === "string" ? metadata.reprocessedAt : null,
+            },
+            recording,
+          };
+        }
+        async function importArchiveZip(event) {
+          const file = event.target.files[0], status = $("archiveZipImportStatus");
+          if (!file || archiveImportRun) return;
+          const run = new AbortController(), { signal } = run;
+          archiveImportRun = run;
+          updateArchiveImport();
+          status.hidden = false;
+          setStatus(status.id, "ZIP wird geprüft …");
+          try {
+            const { entry, recording } = await restoreArchiveZip(file, signal);
+            if (signal.aborted) return;
+            await scanArchiveTransaction("readwrite", (documents, audio) => {
+              documents.add(entry);
+              if (recording) audio.add(recording, entry.id);
+            });
+            if (signal.aborted) return;
+            clearArchiveImport();
+            archiveSelectedId = entry.id;
+            const nextView = archiveViewGeneration + 1;
+            await openArchiveList();
+            if (archiveViewGeneration === nextView)
+              showArchiveStatus("ZIP als neuer Leseeintrag importiert.", "success");
+          } catch (error) {
+            if (!signal.aborted)
+              setStatus(status.id, "ZIP-Import fehlgeschlagen. " + error.message, "error");
+          } finally {
+            if (archiveImportRun === run) {
+              archiveImportRun = null;
+              event.target.value = "";
+              updateArchiveImport();
+            }
+          }
+        }
         function clearArchiveImport() {
           archiveImportRun?.abort();
           archiveImportRun = null;
@@ -4982,6 +5203,9 @@
           importPhotos = [];
           $("archiveImportFiles").value = "";
           $("archiveImport").open = false;
+          $("archiveZipFile").value = "";
+          $("archiveZipImport").open = false;
+          $("archiveZipImportStatus").hidden = true;
           updateArchiveImport();
           showArchiveImportStatus("");
         }
@@ -4989,6 +5213,7 @@
           const list = $("archiveImportList"), busy = Boolean(archiveImportRun);
           list.replaceChildren();
           $("archiveImportFiles").disabled = busy;
+          $("archiveZipFile").disabled = busy;
           $("archiveImportStart").disabled = busy || !importPhotos.length;
           for (const [index, photo] of importPhotos.entries()) {
             const row = document.createElement("li"),
@@ -5188,7 +5413,7 @@
         }
         async function openArchivedScan(id, photosOnly = false) {
           if (archiveImportRun) {
-            showArchiveStatus("Fotos werden gerade importiert.", "warning");
+            showArchiveStatus("Ein Import läuft gerade.", "warning");
             return;
           }
           const generation = ++archiveViewGeneration;
@@ -6141,6 +6366,7 @@
             clearArchiveImport();
           }
           if (!admin) resetArchiveKeepConfirmation();
+          if (!home) $("homeAdmin").open = false;
           $("dailyHome").classList.toggle("hidden", !home);
           $("dailyResultWorkspace").classList.toggle("hidden", !result);
           $("dailyBookWorkspace").classList.toggle("hidden", !book);
@@ -6931,9 +7157,13 @@
         $("archiveList").onclick = openArchiveList;
         $("archiveImportFiles").onchange = selectArchiveImportPhotos;
         $("archiveImportStart").onclick = importArchivePhotos;
+        $("archiveZipFile").onchange = importArchiveZip;
         $("archiveClose").onclick = () => {
           if (archiveManaged) setDailyMode("admin");
           else closeDailyRead();
+        };
+        $("archiveSaveZip").onclick = () => {
+          showArchiveStatus("Download angefordert. Wenn keine Datei erscheint, prüfe die Download-Funktion des Browsers oder nutze «ZIP teilen», falls verfügbar.");
         };
         $("archiveCancelDelete").onclick = () => {
           clearArchiveDeletion();
@@ -7040,20 +7270,21 @@
             $("oneDriveStatus").closest("details").open = true;
             setStatus("oneDriveStatus", error.message, "error");
           });
-        document.addEventListener("keydown", (event) => {
-          if (event.defaultPrevented || event.repeat || event.isComposing ||
-              !event.ctrlKey || !event.shiftKey || event.altKey || event.metaKey ||
-              event.key.toLowerCase() !== "m" ||
-              !$("dailyHome").getClientRects().length ||
-              event.target.closest?.("input, textarea, select, [contenteditable]"))
-            return;
-          event.preventDefault();
+        function openAdministration() {
           for (const section of $("dailyAdminWorkspace").querySelectorAll(".admin-grid > details"))
             section.open = false;
           setDailyMode("admin");
           $("archiveKeepDays").value = archiveKeepDays();
           showArchiveKeepStatus("");
           updateLocalBookStatus();
+        }
+        $("openAdmin").onclick = openAdministration;
+        document.addEventListener("click", (event) => {
+          const menu = $("homeAdmin");
+          if (menu.open && !menu.contains(event.target)) menu.open = false;
+        }, true);
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") $("homeAdmin").open = false;
         });
         $("adminSaveAzure").onclick = () => {
           const documentKey = $("adminDocumentKey").value.trim(),
