@@ -12,6 +12,10 @@
     <meta name="apple-mobile-web-app-title" content="Sehen" />
     <link rel="manifest" href="manifest.webmanifest" />
     <title>Sehen</title>
+    <script>
+      if (/\(iPhone[;)]/i.test(navigator.userAgent))
+        document.documentElement.classList.add("iphone-controls");
+    </script>
     <style>
       :root {
         font-family:
@@ -29,6 +33,10 @@
       }
       * {
         box-sizing: border-box;
+      }
+      .iphone-controls {
+        --iphone-rail-size: 48px;
+        --reading-rail-gap: 6px;
       }
       body {
         max-width: 920px;
@@ -52,15 +60,6 @@
         font-size: 1.45rem;
         margin: 0.2em 0 0.5em;
       }
-      .lead {
-        font-size: 1.12rem;
-      }
-      .muted {
-        color: #52657a;
-      }
-      .small {
-        font-size: 0.88rem;
-      }
       .hidden {
         display: none !important;
       }
@@ -77,7 +76,6 @@
         white-space: nowrap !important;
         border: 0 !important;
       }
-      .hero,
       .panel {
         border: 2px solid #c9d5e2;
         background: #fff;
@@ -85,17 +83,6 @@
         padding: clamp(16px, 4vw, 24px);
         margin: 14px 0;
         box-shadow: 0 3px 14px #17324d12;
-      }
-      .hero {
-        background: linear-gradient(145deg, #0b2847, #174f7c);
-        color: #fff;
-        border: 0;
-      }
-      .notice {
-        padding: 14px 16px;
-        border-radius: 14px;
-        background: #e8f2ff;
-        border-left: 6px solid #1660a8;
       }
       .warning {
         background: #fff3d6;
@@ -108,11 +95,6 @@
       .error {
         background: #fde9e7;
         border-left-color: #b42b23;
-      }
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-        gap: 12px;
       }
       .actions {
         display: flex;
@@ -185,49 +167,13 @@
       textarea {
         min-height: 110px;
       }
-      .step {
-        display: flex;
-        gap: 14px;
-        align-items: flex-start;
-      }
-      .number {
-        flex: 0 0 2.3rem;
-        height: 2.3rem;
-        border-radius: 50%;
-        display: grid;
-        place-items: center;
-        background: #0b4e8a;
-        color: white;
-        font-weight: 850;
-      }
-      .result-buttons {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 8px;
-        margin-top: 12px;
-      }
-      .result-buttons button {
-        min-height: 50px;
-        padding: 8px;
-        font-size: 0.9rem;
-      }
-      .result-buttons button[aria-pressed="true"] {
-        outline: 4px solid #f0b429;
-        background: #102f4e;
-        color: #fff;
-      }
-      video,
-      #still {
+      video {
         display: block;
         width: 100%;
         max-height: 52vh;
         object-fit: contain;
         background: #172638;
         border-radius: 14px;
-      }
-      #still {
-        display: none;
-        margin-top: 12px;
       }
       .ocr-output {
         font-size: clamp(1.5rem, 5vw, 2.5rem);
@@ -245,27 +191,6 @@
         border-radius: 12px;
         padding: 13px;
       }
-      .badge {
-        display: inline-block;
-        padding: 5px 10px;
-        border-radius: 999px;
-        background: #e7edf3;
-        color: #24394e;
-        font-size: 0.82rem;
-        font-weight: 800;
-      }
-      .badge.ok {
-        background: #dff3e4;
-        color: #146b30;
-      }
-      .badge.no {
-        background: #f8dfdc;
-        color: #97251e;
-      }
-      .badge.open {
-        background: #fff0c7;
-        color: #785000;
-      }
       details {
         border-top: 1px solid #d7e0e9;
         margin-top: 18px;
@@ -275,38 +200,6 @@
         font-weight: 800;
         cursor: pointer;
         padding: 8px;
-      }
-      pre {
-        white-space: pre-wrap;
-        word-break: break-word;
-        background: #edf2f6;
-        padding: 14px;
-        border-radius: 12px;
-        font-size: 0.78rem;
-        max-height: 260px;
-        overflow: auto;
-      }
-      #returnBanner {
-        position: sticky;
-        top: 8px;
-        z-index: 10;
-        box-shadow: 0 8px 24px #152b4050;
-      }
-      nav {
-        display: flex;
-        gap: 8px;
-        overflow: auto;
-        padding: 3px 0 8px;
-      }
-      nav a {
-        white-space: nowrap;
-        padding: 10px 14px;
-        border-radius: 999px;
-        background: #fff;
-        color: #0b4e8a;
-        font-weight: 800;
-        text-decoration: none;
-        border: 2px solid #b7c7d7;
       }
       #daily {
         flex: 1;
@@ -649,6 +542,13 @@
       .admin-section-content { padding: 0 16px 16px; }
       .admin-section-content label { display: block; margin-top: 12px; }
       .admin-section-content input { width: 100%; margin-top: 5px; }
+      .admin-section-content .admin-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+      }
+      .admin-option input { width: 24px; height: 24px; margin: 0; }
       #adminVoiceFallbacks select { width: 100%; }
       #archiveTextForm input, #archiveTextForm textarea { display: block; width: 100%; margin: 4px 0 12px; font: inherit; }
       #bookSummary { margin-top: 8px; }
@@ -813,9 +713,6 @@
         overflow: hidden;
         background: #000;
       }
-      body.magnifier-open > #returnBanner {
-        display: none;
-      }
       body.magnifier-open #magnifier {
         position: fixed;
         inset: 0;
@@ -836,7 +733,7 @@
         border-radius: 0;
         box-shadow: none;
         display: grid;
-        grid-template-columns: minmax(0, 1fr) var(--reading-rail-width);
+        grid-template-columns: minmax(0, 1fr) var(--iphone-rail-size, var(--reading-rail-width));
         grid-template-rows: minmax(0, 1fr);
         gap: 10px;
       }
@@ -846,9 +743,6 @@
         border-radius: 8px;
       }
       @media (max-width: 560px) {
-        .result-buttons {
-          grid-template-columns: 1fr;
-        }
         .panel {
           padding: 16px;
         }
@@ -882,59 +776,22 @@
         object-fit: contain;
         border-radius: 0;
       }
-      .scan-actions,
-      .scan-nav {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
-      }
-      .scan-actions button,
-      .scan-nav button {
-        min-height: 76px;
-        font-size: 1.05rem;
-      }
-      .scan-actions .capture {
-        grid-column: 1/-1;
-        min-height: 96px;
-        background: #075b3b;
-        border-color: #075b3b;
-        color: #fff;
-        font-size: 1.35rem;
-      }
-      .scan-nav {
-        grid-template-columns: 1fr auto 1fr;
-      }
-      .scan-nav output {
-        min-width: 100px;
-        display: grid;
-        place-items: center;
-        font-size: 1.2rem;
-        font-weight: 900;
-      }
-      .scan-result {
-        min-height: 0;
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        -webkit-overflow-scrolling: touch;
-        background: #fffbe6;
-        border: 3px solid #9c7800;
-        border-radius: 14px;
-        padding: 12px;
-      }
-      .scan-result img {
-        display: block;
+      .scan-page-outline {
+        position: absolute;
+        inset: 0;
         width: 100%;
-        max-height: 32vh;
-        object-fit: contain;
-        background: #172638;
-        border-radius: 10px;
-        margin-bottom: 14px;
+        height: 100%;
+        visibility: hidden;
+        pointer-events: none;
+        fill: none;
+        stroke-linejoin: round;
       }
-      .scan-result-text {
-        font-size: clamp(1.6rem, 5vw, 2.8rem);
-        line-height: 1.3;
-        white-space: pre-wrap;
+      .scan-page-outline polygon {
+        vector-effect: non-scaling-stroke;
       }
+      .scan-page-outline .outline-border { stroke: #111; stroke-width: 10; }
+      .scan-page-outline .outline-line { stroke: #fff; stroke-width: 5; }
+      .scan-page-outline.page-ready .outline-line { stroke: #a1ff28; }
       .scan-progress {
         height: 14px;
         width: 100%;
@@ -946,9 +803,6 @@
         padding: 0;
         overflow: hidden;
         background: #eef3f7;
-      }
-      body.scan-open > #returnBanner {
-        display: none;
       }
       body.scan-open #scan {
         position: fixed;
@@ -967,27 +821,12 @@
         border-radius: 0;
         box-shadow: none;
         display: grid;
-        grid-template-rows: auto auto minmax(0, 1fr) auto;
+        grid-template-rows: minmax(0, 1fr);
         gap: 8px;
       }
       body.scan-open #scanStatus {
         margin: 0;
         padding: 9px 12px;
-      }
-      body.scan-open .scan-actions {
-        margin: 0;
-      }
-      @media (max-width: 560px) {
-        .scan-actions button {
-          min-height: 64px;
-          font-size: 0.92rem;
-        }
-        .scan-actions .capture {
-          min-height: 78px;
-        }
-        .scan-result img {
-          max-height: 25vh;
-        }
       }
       .workflow {
         min-height: 0;
@@ -1000,27 +839,6 @@
         min-height: 0;
         position: relative;
         overflow: hidden;
-      }
-      .workflow-actions {
-        min-width: 0;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        overflow-y: auto;
-      }
-      .workflow-actions button {
-        width: 100%;
-        min-height: 76px;
-        border-width: 3px;
-        font-size: clamp(1rem, 2.2vw, 1.28rem);
-      }
-      .workflow-actions .main-action {
-        min-height: 108px;
-        background: #075b3b;
-        border-color: #075b3b;
-        color: #fff;
-        font-size: clamp(1.25rem, 3vw, 1.65rem);
       }
       .structure-diagnostics {
         margin: 0;
@@ -1040,40 +858,6 @@
         color: #172638 !important;
         font-weight: 900 !important;
       }
-      .camera-stage {
-        height: 100%;
-        min-height: 260px;
-        position: relative;
-        overflow: hidden;
-        display: grid;
-        place-items: center;
-        background: #111;
-        border-radius: 14px;
-      }
-      .camera-stage video {
-        width: 100%;
-        height: 100%;
-        max-height: none;
-        object-fit: contain;
-        border-radius: 0;
-      }
-      .camera-instruction {
-        position: absolute;
-        left: 50%;
-        bottom: 16px;
-        transform: translateX(-50%);
-        width: min(88%, 560px);
-        min-height: 64px;
-        border: 4px solid #fff;
-        background: #075b3bee;
-        color: #fff;
-        font-size: clamp(1rem, 2.4vw, 1.35rem);
-        font-weight: 900;
-        box-shadow: 0 4px 18px #0009;
-      }
-      .camera-instruction:focus {
-        outline-color: #ffd400;
-      }
       .daily-workflow {
         min-height: 0;
       }
@@ -1082,10 +866,7 @@
         min-height: 0;
         overflow-y: auto;
       }
-      .daily-home-output {
-        display: none;
-      }
-      .audible-test-panel {
+      .admin-panel {
         height: 100%;
         overflow-y: auto;
         padding: 20px;
@@ -1098,9 +879,6 @@
         margin: 0;
         padding: 0;
         overflow: hidden;
-      }
-      body.read-open > #returnBanner {
-        display: none;
       }
       body.read-open #daily {
         position: fixed;
@@ -1125,94 +903,15 @@
       body.result-open #dailyStatus {
         display: none;
       }
-      .scan-workflow {
-        min-height: 0;
-      }
-      .scan-stage {
-        height: 100%;
-        min-height: 260px;
-        cursor: pointer;
-      }
-      .scan-tap-label {
-        position: absolute;
-        left: 50%;
-        bottom: 14px;
-        transform: translateX(-50%);
-        width: min(88%, 560px);
-        padding: 12px 16px;
-        border: 4px solid #fff;
-        border-radius: 14px;
-        background: #075b3bee;
-        color: #fff;
-        font-size: clamp(1rem, 2.2vw, 1.3rem);
-        font-weight: 900;
-        text-align: center;
-        pointer-events: none;
-        box-shadow: 0 4px 18px #0009;
-      }
-      .scan-side-actions {
-        grid-template-columns: 1fr;
-      }
-      .scan-side-actions .capture {
-        grid-column: auto;
-      }
-      .scan-result {
-        height: 100%;
-      }
-      .scan-result img {
-        max-height: 38vh;
-      }
-      .scan-result-actions {
-        min-height: 0;
-      }
-      .scan-result-actions .scan-nav {
-        grid-template-columns: 1fr auto 1fr;
-      }
-      .scan-result-actions .scan-actions {
-        grid-template-columns: 1fr;
-      }
-      .scan-result-actions .scan-actions button {
-        min-height: 68px;
-      }
-      body.scan-open #scan .panel {
-        grid-template-rows: auto auto minmax(0, 1fr);
-      }
       @media (orientation: portrait), (max-width: 700px) {
         .workflow {
           grid-template-columns: 1fr;
           grid-template-rows: auto minmax(0, 1fr);
         }
-        .workflow-actions {
-          order: -1;
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          overflow: visible;
-        }
-        .workflow-actions button,
-        .workflow-actions .main-action {
-          min-height: 64px;
-          font-size: 1rem;
-        }
-        .camera-stage,
-        .scan-stage {
-          min-height: 180px;
-        }
-        .scan-result-actions .scan-actions {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-        .scan-result img {
-          max-height: 24vh;
-        }
       }
       .scan-workflow {
         height: 100%;
         align-items: stretch;
-      }
-      .scan-workflow > .scan-stage {
-        height: auto;
-      }
-      body.scan-open #scan .panel {
-        grid-template-rows: minmax(0, 1fr);
       }
       #scanWorkspace,
       #dailyResultWorkspace,
@@ -1220,13 +919,9 @@
       #dailyAdminWorkspace,
       #dailyBookWorkspace,
       #dailyBookLibraryWorkspace {
-        grid-template-columns: minmax(0, 1fr) var(--reading-rail-width);
+        grid-template-columns: minmax(0, 1fr) var(--iphone-rail-size, var(--reading-rail-width));
         grid-template-rows: minmax(0, 1fr);
         gap: 10px;
-      }
-      #scanWorkspace .scan-stage {
-        min-height: 0;
-        cursor: default;
       }
       #dailyResultWorkspace:has(#dailySpeechError:not([hidden])) {
         grid-template-rows: minmax(0, 1fr) auto;
@@ -1237,11 +932,11 @@
         --scan-count-height: clamp(30px, 5dvh, 40px);
         --reading-rail-width: min(var(--reading-rail-ideal), max(44px, calc((var(--reading-rail-height) - var(--scan-count-height) - 4 * var(--reading-rail-gap)) / 4)));
       }
-      #dailyBookWorkspace:has(#bookLibrary:not(.hidden)) {
+      #dailyBookWorkspace.has-book-library {
         --reading-rail-width: min(var(--reading-rail-ideal), max(44px, calc((var(--reading-rail-height) - 4 * var(--reading-rail-gap)) / 5)));
       }
       .reading-rail {
-        --control-size: var(--reading-rail-width);
+        --control-size: var(--iphone-rail-size, var(--reading-rail-width));
         min-height: 0;
         min-width: 0;
         display: flex;
@@ -1263,6 +958,9 @@
         width: var(--control-icon-size);
         height: var(--control-icon-size);
         flex: none;
+      }
+      .iphone-controls .reading-rail button {
+        border-width: 2px;
       }
       .reading-rail .capture {
         background: #ffe04a;
@@ -1289,6 +987,7 @@
       @media (max-height: 300px) {
         .reading-rail { overflow-y: auto; overflow-x: hidden; }
         .reading-rail button { max-width: 100%; }
+        .iphone-controls .reading-rail { scrollbar-width: none; }
       }
       #magnifierPlus, #magnifierMinus {
         font-size: clamp(28px, calc(var(--control-size) * 0.72), 72px);
@@ -1424,14 +1123,6 @@
         </symbol>
       </defs>
     </svg>
-    <div
-      id="returnBanner"
-      class="notice success hidden"
-      role="status"
-      aria-live="assertive"
-    >
-      <strong>Zurück bei Sehen.</strong> <span id="returnDetails"></span>
-    </div>
     <main id="daily">
       <section class="panel">
         <p id="dailyStatus" class="status screen-reader-status" role="status" aria-live="assertive">
@@ -1482,7 +1173,7 @@
             </div>
           </div>
           <div id="bookChapterSearch" class="workflow-main book-library-panel hidden">
-            <h2 id="bookChapterSearchTitle" tabindex="-1">Kapitel suchen</h2>
+            <h2>Kapitel suchen</h2>
             <input id="bookChapterQuery" type="search" autocomplete="off" aria-label="Kapitelnummer oder Titel" placeholder="Kapitelnummer oder Titel" />
             <div id="bookChapterResults" class="book-chapter-results"></div>
           </div>
@@ -1490,7 +1181,7 @@
             <button id="bookPlay" type="button" class="reading-play" aria-label="Abspielen" title="Abspielen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-play"></use></svg></button>
             <button id="bookBack30" type="button" aria-label="30 Sekunden zurück" title="30 Sekunden zurück"><svg class="pictogram" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#icon-back30"></use></svg></button>
             <button id="bookSearch" type="button" aria-label="Kapitel suchen" title="Kapitel suchen"><svg class="pictogram" viewBox="4 4 56 56" aria-hidden="true" focusable="false"><use href="#icon-loupe" width="64" height="64"></use></svg></button>
-            <button id="bookLibrary" type="button" class="hidden" aria-label="Bücher auswählen" title="Bücher auswählen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-library"></use></svg></button>
+            <button id="bookLibrary" type="button" class="hidden" aria-label="Hörbuch auswählen" title="Hörbuch auswählen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-library"></use></svg></button>
             <button id="bookClose" type="button" class="reading-close" aria-label="Schliessen" title="Schliessen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg></button>
             <button id="bookSearchClose" type="button" class="reading-close hidden" aria-label="Kapitelsuche schliessen" title="Kapitelsuche schliessen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg></button>
           </div>
@@ -1540,6 +1231,7 @@
                   <button id="archiveExport" type="button" aria-label="ZIP exportieren" title="ZIP exportieren"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-box"></use></svg></button>
                   <button id="archivePin" type="button" aria-label="Anheften" title="Anheften"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-pin"></use></svg></button>
                   <button id="archiveReprocess" type="button" aria-label="Neu verarbeiten" title="Neu verarbeiten"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-refresh"></use></svg></button>
+                  <button id="archiveReview" type="button" aria-label="Mit KI nachprüfen" title="Mit KI nachprüfen">KI</button>
                   <button id="archiveDelete" type="button" aria-label="Löschen" title="Löschen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-trash"></use></svg></button>
                 </div>
               </div>
@@ -1564,7 +1256,7 @@
         </div>
         <div id="dailyBookLibraryWorkspace" class="workflow daily-workflow hidden">
           <div class="workflow-main book-library-panel">
-            <h2>Hörbücher</h2>
+            <h2>Hörbuch auswählen</h2>
             <div id="bookLibraryCards"></div>
           </div>
           <div class="reading-rail">
@@ -1572,7 +1264,7 @@
           </div>
         </div>
         <div id="dailyAdminWorkspace" class="workflow daily-workflow hidden">
-          <div class="workflow-main audible-test-panel admin-grid">
+          <div class="workflow-main admin-panel admin-grid">
             <h2>Verwaltung</h2>
             <details>
               <summary>Lesearchiv</summary>
@@ -1582,6 +1274,11 @@
                 <input id="archiveKeepDays" type="number" min="1" max="365" step="1" inputmode="numeric" value="2" />
                 <button id="saveArchiveKeepDays" type="button">FRIST SPEICHERN</button>
                 <p id="archiveKeepStatus" class="status" role="status" hidden></p>
+                <label class="admin-option">
+                  <input id="pageAlignmentEnabled" type="checkbox" aria-describedby="pageAlignmentHint" />
+                  Ausrichtungshilfe mit Ansage
+                </label>
+                <small id="pageAlignmentHint">Für helle Blätter mit sichtbarem Rand auf einer dunklen, matten Unterlage.</small>
               </div>
             </details>
             <details>
@@ -1676,6 +1373,10 @@
               muted
               aria-label="Livebild der nächsten Seite"
             ></video>
+            <svg id="scanPageOutline" class="scan-page-outline" aria-hidden="true">
+              <polygon class="outline-border" />
+              <polygon class="outline-line" />
+            </svg>
             <progress id="scanProgress" class="scan-progress hidden" max="100" value="0"
               aria-label="Fortschritt der Texterkennung"></progress>
             <p id="scanStatus" class="status" role="status" aria-live="assertive"></p>
@@ -1718,293 +1419,11 @@
         </div>
       </section>
     </main>
-    <div id="lab" class="hidden">
-      <nav aria-label="Machbarkeitstests">
-        <a href="#camera">Kamera</a><a href="#seeingai">Seeing AI</a
-        ><a href="#shortcuts">Kurzbefehle</a><a href="#audible">Audible</a
-        ><a href="#ocr">Text lesen</a><a href="#speechTest">Stimmen</a
-        ><a href="#results">Ergebnisse</a>
-      </nav>
-      <section class="panel" id="camera">
-        <div class="step">
-          <span class="number">1</span>
-          <div>
-            <h2>Kamera und gespeicherte Auswahl</h2>
-            <p>
-              Prüft, ob dieselbe Kamera nach einem Neustart wieder verwendet
-              wird.
-            </p>
-          </div>
-        </div>
-        <p id="cameraStatus" class="status" role="status" aria-live="polite">
-          Noch nicht gestartet.
-        </p>
-        <label for="cameras">Gefundene Kameras</label
-        ><select id="cameras">
-          <option>Noch nicht gesucht</option>
-        </select>
-        <div class="actions">
-          <button class="primary" id="start">Gespeicherte Kamera starten</button
-          ><button id="refresh">Kameras suchen</button
-          ><button id="save">Auswahl aktivieren und merken</button>
-        </div>
-        <p id="saved" class="muted">Keine Kamera gespeichert.</p>
-        <video
-          id="video"
-          playsinline
-          autoplay
-          muted
-          aria-label="Livebild der Kamera"
-        ></video>
-        <div class="actions">
-          <button class="primary" id="photo">Testfoto aufnehmen</button
-          ><button id="stop">Kamera stoppen</button
-          ><button class="danger" id="forget">Kamerawahl zurücksetzen</button>
-        </div>
-        <canvas id="photoCanvas" class="hidden"></canvas
-        ><img id="still" alt="Aufgenommenes Testfoto" />
-        <p id="resolution"></p>
-        <div class="result-buttons" data-test="camera">
-          <button data-result="pass">✓ Bestanden</button
-          ><button data-result="fail">✕ Nicht bestanden</button
-          ><button data-result="open">? Offen</button>
-        </div>
-      </section>
-      <section class="panel" id="seeingai">
-        <div class="step">
-          <span class="number">2</span>
-          <div>
-            <h2>Foto an Seeing AI übergeben</h2>
-            <p>
-              Prüft, ob ein aufgenommenes Foto ohne schwierige Bedienung
-              weitergegeben werden kann.
-            </p>
-          </div>
-        </div>
-        <div class="notice warning">
-          <strong>Entscheidender Punkt:</strong> Für Seeing AI ist keine
-          öffentliche direkte Foto-Schnittstelle dokumentiert. Dieser Test
-          verwendet deshalb die iPad-Teilen-Funktion. Er ist nur bestanden, wenn
-          die Bedienung zuverlässig einfach genug ist.
-        </div>
-        <div class="actions">
-          <button class="primary" id="sharePhoto" disabled>Foto teilen</button
-          ><a class="button secondary" href="https://aka.ms/SeeingAIiOSDownload"
-            >Seeing AI öffnen/installieren</a
-          >
-        </div>
-        <p id="shareStatus" class="status">
-          Zuerst oben ein Testfoto aufnehmen.
-        </p>
-        <div class="result-buttons" data-test="seeingai">
-          <button data-result="pass">✓ Ohne Hilfe möglich</button
-          ><button data-result="fail">✕ Zu kompliziert</button
-          ><button data-result="open">? Noch testen</button>
-        </div>
-      </section>
-      <section class="panel" id="shortcuts">
-        <div class="step">
-          <span class="number">3</span>
-          <div>
-            <h2>Kurzbefehl direkt starten</h2>
-            <p>
-              Startet einen vorhandenen Apple-Kurzbefehl über sein offizielles
-              URL-Schema.
-            </p>
-          </div>
-        </div>
-        <label for="shortcutName">Genauer Name des Kurzbefehls</label
-        ><input id="shortcutName" value="Sehen – Test" autocomplete="off" />
-        <div class="actions">
-          <button class="primary" id="runShortcut">Kurzbefehl starten</button>
-        </div>
-        <p id="shortcutStatus" class="status">
-          Der Kurzbefehl muss auf diesem iPad bereits vorhanden sein.
-        </p>
-        <div class="result-buttons" data-test="shortcuts">
-          <button data-result="pass">✓ Gestartet</button
-          ><button data-result="fail">✕ Nicht gestartet</button
-          ><button data-result="open">? Offen</button>
-        </div>
-      </section>
-      <section class="panel" id="audible">
-        <div class="step">
-          <span class="number">4</span>
-          <div>
-            <h2>Audible öffnen und abspielen</h2>
-            <p>
-              Testet zuerst, ob ein bestimmtes Hörbuch geöffnet wird, und
-              separat, ob es sofort losspielt.
-            </p>
-          </div>
-        </div>
-        <div class="actions">
-          <button class="primary" id="openAudibleApp">Audible öffnen</button>
-        </div>
-        <label for="audibleId">Audible-Link zum Hörbuch</label
-        ><input
-          id="audibleId"
-          placeholder="Vollständigen Audible-Link hier einfügen"
-          autocomplete="off"
-          autocapitalize="off"
-        />
-        <p class="small muted">
-          So findest du ihn: Hörbuch in Audible öffnen → Teilen → Link kopieren
-          → hier einfügen. Alternativ funktioniert auch die zehnstellige ASIN
-          aus dem Link, zum Beispiel B0XXXXXXXX.
-        </p>
-        <div class="actions">
-          <button id="openAudibleWeb">Dieses Hörbuch in Audible öffnen</button
-          ><button id="openAudiblePlayer">Direktwiedergabe testen</button>
-        </div>
-        <p id="audibleStatus" class="status">
-          Beginne mit „Audible öffnen“. Für ein bestimmtes Buch füge danach
-          einfach dessen Link ein.
-        </p>
-        <p class="small muted">
-          Der normale Hörbuch-Link öffnet das Buch, startet aber nicht
-          automatisch. Der Direktlink ist nicht öffentlich von Audible
-          dokumentiert und kann auf dem iPad wirkungslos bleiben.
-        </p>
-        <h3>Ergebnis: Hörbuch öffnen</h3>
-        <div class="result-buttons" data-test="audible">
-          <button data-result="pass">✓ Hörbuch geöffnet</button
-          ><button data-result="fail">✕ Nicht geöffnet</button
-          ><button data-result="open">? Offen</button>
-        </div>
-        <h3>Ergebnis: Sofort abspielen</h3>
-        <div class="result-buttons" data-test="audibleplay">
-          <button data-result="pass">✓ Spielt sofort</button
-          ><button data-result="fail">✕ Startet nicht</button
-          ><button data-result="open">? Offen</button>
-        </div>
-      </section>
-      <section class="panel" id="return">
-        <div class="step">
-          <span class="number">5</span>
-          <div>
-            <h2>Rückkehr zu Sehen</h2>
-            <p>
-              Jeder App-Start wird gemessen. Beim Zurückkehren erscheint oben
-              eine grosse Bestätigung.
-            </p>
-          </div>
-        </div>
-        <p id="returnStatus" class="status">Noch kein App-Wechsel gemessen.</p>
-        <p class="notice">
-          Auf dem iPad zurückkehren: oben links auf
-          <strong>„Safari“</strong> beziehungsweise
-          <strong>„Sehen“</strong> tippen oder im App-Umschalter Sehen
-          auswählen. Für den Alltag ist „Zum Home-Bildschirm“ als eigenständige
-          Web-App am einfachsten.
-        </p>
-        <div class="result-buttons" data-test="return">
-          <button data-result="pass">✓ Rückkehr zuverlässig</button
-          ><button data-result="fail">✕ Rückkehr schwierig</button
-          ><button data-result="open">? Offen</button>
-        </div>
-      </section>
-      <section class="panel" id="ocr">
-        <div class="step">
-          <span class="number">6</span>
-          <div>
-            <h2>Text erkennen, gross zeigen und vorlesen</h2>
-            <p>
-              Die Verarbeitung läuft lokal im Browser. Das Foto wird nicht
-              hochgeladen.
-            </p>
-          </div>
-        </div>
-        <div class="actions">
-          <button class="primary" id="recognize" disabled>
-            Text im Foto erkennen</button
-          ><button id="speak" disabled>Text vorlesen</button
-          ><button id="stopSpeak">Vorlesen stoppen</button>
-        </div>
-        <p id="ocrStatus" class="status" role="status" aria-live="polite">
-          Zuerst oben ein Testfoto aufnehmen.
-        </p>
-        <div
-          id="ocrOutput"
-          class="ocr-output"
-          tabindex="0"
-          aria-label="Erkannter Text"
-        >
-          Erkannter Text erscheint hier.
-        </div>
-        <label for="textSize">Textgrösse</label
-        ><input id="textSize" type="range" min="24" max="64" value="40" />
-        <div class="result-buttons" data-test="ocr">
-          <button data-result="pass">✓ Gut lesbar</button
-          ><button data-result="fail">✕ Nicht zuverlässig</button
-          ><button data-result="open">? Offen</button>
-        </div>
-      </section>
-      <section class="panel" id="speechTest">
-        <h2>Azure-Stimmen vergleichen</h2>
-        <p>
-          Die Zugangsdaten bleiben nur auf diesem iPad. Ohne gespeicherten
-          Ohne gespeicherten Speech-Schlüssel bleibt die Sprachausgabe
-          deaktiviert.
-        </p>
-        <label for="speechRegion">Azure-Speech-Region</label
-        ><input
-          id="speechRegion"
-          value="switzerlandnorth"
-          autocomplete="off"
-          autocapitalize="off"
-        />
-        <label for="speechKey">Azure-Speech-Schlüssel</label
-        ><input
-          id="speechKey"
-          type="password"
-          placeholder="Speech-Schlüssel einmalig einfügen"
-          autocomplete="off"
-        />
-        <div class="actions">
-          <button id="saveSpeech" class="primary">Speech speichern</button
-          ><button id="forgetSpeech" class="danger">Speech entfernen</button>
-        </div>
-        <p id="speechStatus" class="status" role="status">
-          Azure Speech ist noch nicht eingerichtet.
-        </p>
-        <div class="actions">
-          <button class="speech-voice" data-voice="de-DE-ConradNeural">
-            Conrad · Hochdeutsch</button
-          ><button class="speech-voice" data-voice="de-CH-JanNeural">
-            Jan · Schweiz</button
-          ><button class="speech-voice" data-voice="de-DE-KatjaNeural">
-            Katja · Deutschland</button
-          ><button id="speechTestStop">Stimme stoppen</button>
-        </div>
-      </section>
-      <section class="panel" id="results">
-        <h2>Testergebnisse</h2>
-        <div id="summary" class="grid"></div>
-        <label for="notes">Notizen vom iPad-Test</label
-        ><textarea
-          id="notes"
-          placeholder="Was hat funktioniert? Wo gab es einen Dialog oder Hilfe nötig?"
-        ></textarea>
-        <div class="actions">
-          <button id="copyResults" class="primary">Ergebnisse kopieren</button
-          ><button id="resetResults" class="danger">
-            Ergebnisse zurücksetzen
-          </button>
-        </div>
-        <details>
-          <summary>Technische Diagnose</summary>
-          <pre id="log"></pre>
-        </details>
-      </section>
-    </div>
+    <script src="page-alignment.js?v=3"></script>
     <script>
       (() => {
         "use strict";
         const $ = (id) => document.getElementById(id),
-          cameraKey = "sehen-camera-v2",
-          resultKey = "sehen-spikes-v1",
-          notesKey = "sehen-spike-notes-v1",
           speechKeyStorage = "sehen-azure-speech-key",
           speechRegionStorage = "sehen-azure-speech-region",
           speechVoiceStorage = "sehen-azure-speech-voice",
@@ -2018,23 +1437,12 @@
           activeBookStorage = "sehen-last-opened-book",
           localBookStorage = "sehen-local-books-v1",
           localBookDatabase = "sehen-audiobooks-v1",
-          defaultAudible =
-            "https://www.audible.de/pd/B0067JVXDG?source_code=ASSORAP0511160006&share_location=library_overflow",
           readingTextScales = [0.75, 0.87, 1, 1.15, 1.32, 1.52],
           magnifierZoomLevels = [1, 1.5, 2, 3, 4, 6, 8],
           magnifierFilters = [
             ["FARBE", ""],
             ["S/W HOCHKONTRAST", "filter-bw"],
           ];
-        const names = {
-          camera: "Kamera bleibt gespeichert",
-          seeingai: "Seeing AI Fotoübergabe",
-          shortcuts: "Kurzbefehl direkt starten",
-          audible: "Audible-Hörbuch öffnen",
-          audibleplay: "Audible sofort abspielen",
-          return: "Rückkehr zu Sehen",
-          ocr: "OCR, Grossschrift und Vorlesen",
-        };
         let stream = null,
           devices = [],
           events = [],
@@ -2053,7 +1461,7 @@
           scanDraft = null,
           scanSession = null,
           captureSound = null,
-          captureAnnouncement = null,
+          interfaceAnnouncement = null,
           scanRecognizing = false,
           speechGeneration = 0,
           activeSpeechSentence = null,
@@ -2083,8 +1491,7 @@
           activeArchivedScan = null,
           readingPositionTimer = 0,
           pendingReadingPosition = Promise.resolve(),
-          pendingArchiveSave = null,
-          archiveSaveFailed = false,
+          readingText = "",
           archiveViewGeneration = 0,
           archiveManaged = false,
           archiveSelectedId = null,
@@ -2107,14 +1514,12 @@
             } catch {
               return fallback;
             }
-          },
-          savedCamera = () => readJSON(cameraKey, null),
-          results = () => readJSON(resultKey, {});
+          };
         const log = (message) => {
           events.push(
             "[" + new Date().toLocaleTimeString("de-CH") + "] " + message,
           );
-          $("log").textContent = events.slice(-60).join("\n");
+          if (events.length > 60) events.shift();
         };
         const setStatus = (id, message, kind = "") => {
           const node = $(id);
@@ -2122,15 +1527,10 @@
           node.className = "status" + (kind ? " " + kind : "");
           log(message);
         };
-        const showSaved = () => {
-          $("saved").textContent = savedCamera()?.label
-            ? "Gespeicherte Wahl: " + savedCamera().label
-            : "Keine Kamera gespeichert.";
-        };
         const stopCamera = () => {
           stream?.getTracks().forEach((track) => track.stop());
           stream = null;
-          ["video", "magnifierVideo", "scanVideo"].forEach(
+          ["magnifierVideo", "scanVideo"].forEach(
             (id) => ($(id).srcObject = null),
           );
         };
@@ -2139,13 +1539,6 @@
             devices = (await navigator.mediaDevices.enumerateDevices()).filter(
               (device) => device.kind === "videoinput",
             );
-            $("cameras").replaceChildren();
-            devices.forEach((device, index) => {
-              const option = document.createElement("option");
-              option.value = device.deviceId;
-              option.textContent = device.label || "Kamera " + (index + 1);
-              $("cameras").append(option);
-            });
             log(
               "Gefundene Kameras: " +
                 (devices.map((d) => d.label || "unbenannt").join("; ") ||
@@ -2153,11 +1546,7 @@
             );
             return devices;
           } catch (error) {
-            setStatus(
-              "cameraStatus",
-              "Kamerasuche fehlgeschlagen: " + error.message,
-              "error",
-            );
+            log("Kamerasuche fehlgeschlagen: " + error.message);
             return [];
           }
         }
@@ -2215,7 +1604,7 @@
           facingMode = "environment",
           quiet = false,
           signal,
-          video = $("video"),
+          video,
         ) {
           if (signal?.aborted) return false;
           if (cameraBusy) {
@@ -2223,23 +1612,15 @@
             return false;
           }
           cameraBusy = true;
-          ["start", "refresh", "save"].forEach((id) => ($(id).disabled = true));
           stopCamera();
           if (!navigator.mediaDevices?.getUserMedia) {
-            setStatus(
-              "cameraStatus",
-              "Dieser Browser unterstützt keinen Kamerazugriff.",
-              "error",
-            );
             cameraBusy = false;
-            ["start", "refresh", "save"].forEach(
-              (id) => ($(id).disabled = false),
-            );
+            log("Dieser Browser unterstützt keinen Kamerazugriff.");
             return false;
           }
           let opened;
           try {
-            setStatus("cameraStatus", "Kamerazugriff wird angefordert …");
+            log("Kamerazugriff wird angefordert …");
             opened = await openCameraStream(deviceId, facingMode, signal);
             if (signal?.aborted) {
               opened.getTracks().forEach((track) => track.stop());
@@ -2249,36 +1630,18 @@
             video.srcObject = opened;
             await video.play();
             if (signal?.aborted) return false;
-            const track = stream.getVideoTracks()[0],
-              settings = track.getSettings();
-            setStatus(
-              "cameraStatus",
-              "Kamera läuft: " + (track.label || "Kamera"),
-              "success",
-            );
-            $("resolution").textContent =
-              "Auflösung: " + settings.width + " × " + settings.height;
             await findCameras();
             if (signal?.aborted) return false;
-            if (settings.deviceId) $("cameras").value = settings.deviceId;
             return true;
           } catch (error) {
             if (opened && stream === opened) stopCamera();
             if (signal?.aborted) return false;
             if (quiet)
               log("Gespeicherte Geräte-ID nicht verwendbar: " + error.name);
-            else
-              setStatus(
-                "cameraStatus",
-                "Kamera nicht verfügbar: " + error.name + " – " + error.message,
-                "error",
-              );
+            else log("Kamera nicht verfügbar: " + error.name + " – " + error.message);
             return false;
           } finally {
             cameraBusy = false;
-            ["start", "refresh", "save"].forEach(
-              (id) => ($(id).disabled = false),
-            );
           }
         }
         async function restoreCamera(signal, video) {
@@ -2303,152 +1666,6 @@
           log("Rückkamera bleibt aktiv.");
           return true;
         }
-        function takePhoto() {
-          const video = $("video");
-          if (!stream || !video.videoWidth) {
-            setStatus(
-              "cameraStatus",
-              "Bitte zuerst die Kamera starten.",
-              "warning",
-            );
-            return false;
-          }
-          const canvas = $("photoCanvas");
-          canvas.width = video.videoWidth;
-          canvas.height = video.videoHeight;
-          canvas.getContext("2d", { alpha: false }).drawImage(video, 0, 0);
-          $("still").src = canvas.toDataURL("image/jpeg", 0.92);
-          $("still").style.display = "block";
-          $("sharePhoto").disabled = false;
-          $("recognize").disabled = false;
-          setStatus(
-            "cameraStatus",
-            "Testfoto wurde nur auf diesem Gerät aufgenommen.",
-            "success",
-          );
-          setStatus("shareStatus", "Foto ist bereit zum Teilen.");
-          setStatus("ocrStatus", "Foto ist bereit für die Texterkennung.");
-          log(
-            "Testfoto lokal aufgenommen: " +
-              canvas.width +
-              " × " +
-              canvas.height,
-          );
-          return true;
-        }
-        const canvasBlob = () =>
-          new Promise((resolve, reject) =>
-            $("photoCanvas").toBlob(
-              (blob) =>
-                blob
-                  ? resolve(blob)
-                  : reject(new Error("Foto konnte nicht erzeugt werden.")),
-              "image/jpeg",
-              0.92,
-            ),
-          );
-        async function sharePhoto() {
-          try {
-            const blob = await canvasBlob(),
-              file = new File([blob], "sehen-testfoto.jpg", {
-                type: "image/jpeg",
-              });
-            if (!navigator.share || !navigator.canShare?.({ files: [file] }))
-              throw new Error(
-                "Das Teilen von Fotos wird hier nicht unterstützt.",
-              );
-            await navigator.share({
-              files: [file],
-              title: "Testfoto für Seeing AI",
-            });
-            setStatus(
-              "shareStatus",
-              "Teilen abgeschlossen. Wurde Seeing AI ohne Hilfe erreicht?",
-              "success",
-            );
-          } catch (error) {
-            setStatus(
-              "shareStatus",
-              error.name === "AbortError"
-                ? "Teilen wurde abgebrochen."
-                : error.message,
-              error.name === "AbortError" ? "warning" : "error",
-            );
-          }
-        }
-        function openExternal(url, target, statusId = "") {
-          sessionStorage.setItem(
-            "sehen-departure",
-            JSON.stringify({ at: Date.now(), target }),
-          );
-          let didHide = false;
-          const scheme = (url.match(/^([a-z][a-z0-9+.-]*):/i) || [
-            "",
-            "unbekannt",
-          ])[1];
-          const observeDeparture = () => {
-            if (document.visibilityState !== "hidden") return;
-            didHide = true;
-            log("App-Wechsel bestätigt: " + target + "; Schema: " + scheme);
-            document.removeEventListener("visibilitychange", observeDeparture);
-          };
-          document.addEventListener("visibilitychange", observeDeparture);
-          log(
-            "App-Wechsel gestartet: " +
-              target +
-              "; Schema: " +
-              scheme +
-              "; Anzeige: " +
-              document.visibilityState,
-          );
-          location.href = url;
-          setTimeout(() => {
-            document.removeEventListener("visibilitychange", observeDeparture);
-            if (didHide || document.visibilityState !== "visible") return;
-            const requiredApp =
-                scheme === "shortcuts" ? "Kurzbefehle" : "Audible",
-              message =
-                target +
-                " wurde nicht geöffnet. In Web-Kiosk „Unbekannte externe URL-Schemata blockieren“ ausschalten und " +
-                requiredApp +
-                " im unterstützenden Zugriff erlauben.";
-            if (statusId) setStatus(statusId, message, "error");
-            else log(message);
-          }, 18000);
-        }
-        function handleReturn() {
-          let stored = null;
-          try {
-            stored = JSON.parse(
-              sessionStorage.getItem("sehen-departure") || "null",
-            );
-          } catch {}
-          if (!stored?.at || Date.now() - stored.at > 36e5) return;
-          const seconds = Math.max(
-            1,
-            Math.round((Date.now() - stored.at) / 1000),
-          );
-          $("returnDetails").textContent =
-            "Rückkehr von " +
-            stored.target +
-            " nach " +
-            seconds +
-            " Sekunden erkannt.";
-          $("returnBanner").classList.remove("hidden");
-          setStatus(
-            "returnStatus",
-            "Rückkehr von " +
-              stored.target +
-              " nach " +
-              seconds +
-              " Sekunden erkannt.",
-            "success",
-          );
-          setDailyMode("home");
-          setStatus("dailyStatus", "Zurück bei Sehen.", "success");
-          sessionStorage.removeItem("sehen-departure");
-          setTimeout(() => $("returnBanner").classList.add("hidden"), 10000);
-        }
         let wordBreakReviewBusy = false;
         async function loadOCR() {
           if (window.Tesseract) return;
@@ -2456,12 +1673,6 @@
             throw new Error(
               "Für das erstmalige Laden der Texterkennung wird Internet benötigt.",
             );
-          if (!wordBreakReviewBusy && scanRecognizing)
-            setStatus("scanStatus", "Texterkennung wird einmalig geladen …");
-          else if (!wordBreakReviewBusy) {
-            setStatus("ocrStatus", "Texterkennung wird einmalig geladen …");
-            setStatus("dailyStatus", "Texterkennung wird einmalig geladen …");
-          }
           await new Promise((resolve, reject) => {
             const script = document.createElement("script");
             script.src =
@@ -2472,331 +1683,16 @@
             document.head.append(script);
           });
         }
-        function ocrProgress(message) {
-          if (wordBreakReviewBusy || message.status !== "recognizing text") return;
-          const percent = Math.round((message.progress || 0) * 100);
-          if (scanRecognizing) {
-            $("scanProgress").value = percent;
-            $("scanStatus").textContent =
-              "Text wird erkannt: " + percent + " %";
-          } else {
-            setStatus("ocrStatus", "Text wird erkannt: " + percent + " %");
-            setStatus("dailyStatus", "Text wird erkannt: " + percent + " %");
-          }
-        }
         async function getOCRWorker() {
           await loadOCR();
           if (!ocrWorker) {
-            ocrWorker = await Tesseract.createWorker("deu", 1, {
-              logger: ocrProgress,
-            });
+            ocrWorker = await Tesseract.createWorker("deu", 1);
             await ocrWorker.setParameters({
               tessedit_pageseg_mode: Tesseract.PSM.AUTO,
               preserve_interword_spaces: "1",
             });
           }
           return ocrWorker;
-        }
-        function paragraphText(paragraph) {
-          const lines = (paragraph.lines || [])
-            .map((line) => (line.text || "").trim())
-            .filter(Boolean);
-          if (!lines.length && paragraph.text)
-            lines.push(paragraph.text.trim());
-          let text = "";
-          for (const line of lines) {
-            if (!text) {
-              text = line;
-              continue;
-            }
-            if (/[-¬]$/.test(text) && /^\p{Ll}/u.test(line))
-              text = text.slice(0, -1) + line;
-            else text += " " + line;
-          }
-          text = text
-            .replace(/\s+([,.;:!?])/g, "$1")
-            .replace(/\s{2,}/g, " ")
-            .trim();
-          if (text && !/[.!?…:;»”)]$/.test(text)) text += ".";
-          return text;
-        }
-        function layoutText(data, pageWidth = 0) {
-          const items = [];
-          for (const block of data.blocks || []) {
-            for (const paragraph of block.paragraphs || []) {
-              const text = paragraphText(paragraph),
-                bbox = paragraph.bbox || block.bbox;
-              if (text && bbox) items.push({ text, bbox });
-            }
-          }
-          if (!items.length) {
-            const fallback = (data.text || "")
-              .split(/\n\s*\n/)
-              .map((text) => text.replace(/\s*\n\s*/g, " ").trim())
-              .filter(Boolean)
-              .map((text) => (/[.!?…:;»”)]$/.test(text) ? text : text + "."))
-              .join("\n\n");
-            return { text: fallback, columns: 1 };
-          }
-          const width =
-              pageWidth || Math.max(...items.map((item) => item.bbox.x1), 1),
-            middle = width / 2,
-            wide = items.filter(
-              (item) => item.bbox.x1 - item.bbox.x0 > width * 0.68,
-            ),
-            narrow = items.filter((item) => !wide.includes(item)),
-            left = narrow.filter(
-              (item) => (item.bbox.x0 + item.bbox.x1) / 2 < middle,
-            ),
-            right = narrow.filter(
-              (item) => (item.bbox.x0 + item.bbox.x1) / 2 >= middle,
-            ),
-            length = (group) =>
-              group.reduce((sum, item) => sum + item.text.length, 0),
-            range = (group) => [
-              Math.min(...group.map((item) => item.bbox.y0)),
-              Math.max(...group.map((item) => item.bbox.y1)),
-            ],
-            sortTop = (a, b) => a.bbox.y0 - b.bbox.y0 || a.bbox.x0 - b.bbox.x0;
-          let columns = 1,
-            ordered = [...items].sort(sortTop);
-          if (length(left) > 70 && length(right) > 70) {
-            const [l0, l1] = range(left),
-              [r0, r1] = range(right),
-              overlap = Math.max(0, Math.min(l1, r1) - Math.max(l0, r0)),
-              span = Math.max(l1, r1) - Math.min(l0, r0);
-            if (span && overlap / span > 0.18) {
-              columns = 2;
-              const columnTop = Math.min(l0, r0),
-                before = wide
-                  .filter((item) => item.bbox.y0 < columnTop)
-                  .sort(sortTop),
-                after = wide
-                  .filter((item) => item.bbox.y0 >= columnTop)
-                  .sort(sortTop);
-              ordered = [
-                ...before,
-                ...left.sort(sortTop),
-                ...right.sort(sortTop),
-                ...after,
-              ];
-            }
-          }
-          return {
-            text: ordered.map((item) => item.text).join("\n\n"),
-            columns,
-          };
-        }
-        function detectedItems(data) {
-          const items = [];
-          for (const block of data.blocks || [])
-            for (const paragraph of block.paragraphs || []) {
-              const text = paragraphText(paragraph),
-                bbox = paragraph.bbox || block.bbox;
-              if (text && bbox) items.push({ text, bbox });
-            }
-          return items;
-        }
-        function detectedLines(data) {
-          const lines = [];
-          for (const block of data.blocks || [])
-            for (const paragraph of block.paragraphs || [])
-              for (const line of paragraph.lines || []) {
-                const text = (line.text || "").trim(),
-                  bbox = line.bbox,
-                  letters = (text.match(/\p{L}/gu) || []).length;
-                if (text && bbox && letters >= 4) lines.push({ text, bbox });
-              }
-          return lines;
-        }
-        function columnRegions(data, width, height) {
-          const lines = detectedLines(data),
-            left = lines.filter(
-              (line) =>
-                line.text.length > 6 &&
-                line.bbox.y0 > height * 0.28 &&
-                line.bbox.x1 < width * 0.6 &&
-                line.bbox.x1 - line.bbox.x0 > width * 0.07,
-            ),
-            right = lines.filter(
-              (line) =>
-                line.text.length > 4 &&
-                line.bbox.y0 > height * 0.28 &&
-                line.bbox.x0 > width * 0.4 &&
-                line.bbox.x1 - line.bbox.x0 > width * 0.04,
-            ),
-            pairs = [];
-          for (const l of left)
-            for (const r of right)
-              if (Math.abs(l.bbox.y0 - r.bbox.y0) < height * 0.065)
-                pairs.push({ l, r, top: Math.min(l.bbox.y0, r.bbox.y0) });
-          pairs.sort((a, b) => a.top - b.top);
-          const pair = pairs[0];
-          if (!pair) return null;
-          const bodyTop = pair.top,
-            bodyLeft = left.filter((line) => line.bbox.y1 >= bodyTop),
-            bodyRight = right.filter((line) => line.bbox.y1 >= bodyTop);
-          if (bodyLeft.length < 2 || bodyRight.length < 2) return null;
-          const clamp = (value, min, max) =>
-              Math.max(min, Math.min(max, value)),
-            leftEdge = Math.round(width * 0.055),
-            rightEdge = Math.round(width * 0.945),
-            split = Math.round(width * 0.5),
-            splitGap = Math.round(width * 0.012),
-            bottom = Math.round(height * 0.96),
-            top = clamp(
-              bodyTop - Math.round(height * 0.025),
-              Math.round(height * 0.28),
-              bottom - 40,
-            ),
-            headerTop = clamp(
-              bodyTop - Math.round(height * 0.34),
-              Math.round(height * 0.04),
-              top,
-            ),
-            rect = (x0, y0, x1, y1) => ({
-              left: Math.round(x0),
-              top: Math.round(y0),
-              width: Math.round(x1 - x0),
-              height: Math.round(y1 - y0),
-            });
-          return {
-            header: rect(leftEdge, headerTop, rightEdge, top),
-            left: rect(leftEdge, top, split - splitGap, bottom),
-            right: rect(split + splitGap, top, rightEdge, bottom),
-          };
-        }
-        function regionText(data, header = false, finish = true) {
-          const lines = [];
-          for (const block of data.blocks || [])
-            for (const paragraph of block.paragraphs || [])
-              for (const line of paragraph.lines || []) {
-                const text = (line.text || "").trim(),
-                  confidence = Number(line.confidence ?? 50),
-                  letters = (text.match(/\p{L}/gu) || []).length,
-                  visible = text.replace(/\s/g, "").length,
-                  clean = header
-                    ? text.replace(/^[^\p{L}\p{N}„«(]+/u, "")
-                    : text;
-                if (
-                  clean &&
-                  line.bbox &&
-                  (!header ||
-                    (letters >= 5 &&
-                      letters / Math.max(1, visible) > 0.55 &&
-                      confidence >= 35))
-                )
-                  lines.push({ text: clean, bbox: line.bbox });
-              }
-          lines.sort((a, b) => a.bbox.y0 - b.bbox.y0 || a.bbox.x0 - b.bbox.x0);
-          if (!lines.length) return (data.text || "").trim();
-          const heights = lines
-              .map((line) => line.bbox.y1 - line.bbox.y0)
-              .sort((a, b) => a - b),
-            medianHeight = heights[Math.floor(heights.length / 2)] || 12,
-            gaps = lines
-              .slice(1)
-              .map((line, index) => line.bbox.y0 - lines[index].bbox.y1)
-              .filter((gap) => gap >= 0)
-              .sort((a, b) => a - b),
-            medianGap = gaps[Math.floor(gaps.length / 2)] || 2,
-            groups = [[lines[0]]];
-          for (let i = 1; i < lines.length; i++) {
-            const previous = lines[i - 1],
-              line = lines[i],
-              gap = line.bbox.y0 - previous.bbox.y1,
-              previousHeight = previous.bbox.y1 - previous.bbox.y0,
-              lineHeight = line.bbox.y1 - line.bbox.y0,
-              fontChange =
-                header &&
-                (lineHeight > previousHeight * 1.45 ||
-                  previousHeight > lineHeight * 1.45),
-              paragraphGap =
-                gap > Math.max(medianGap * 2.2, medianHeight * 0.48);
-            if (fontChange || paragraphGap) groups.push([]);
-            groups.at(-1).push(line);
-          }
-          const joinLines = (group, isLast) => {
-            let text = "";
-            for (const line of group.map((item) => item.text)) {
-              if (!text) text = line;
-              else if (/[-¬]$/.test(text) && /^\p{Ll}/u.test(line))
-                text = text.slice(0, -1) + line;
-              else text += " " + line;
-            }
-            text = text
-              .replace(/\s+([,.;:!?])/g, "$1")
-              .replace(/\s{2,}/g, " ")
-              .trim();
-            if (text && (finish || !isLast) && !/[.!?…:;»”)]$/.test(text))
-              text += ".";
-            return text;
-          };
-          return groups
-            .map((group, index) =>
-              joinLines(group, index === groups.length - 1),
-            )
-            .filter(Boolean)
-            .join("\n\n");
-        }
-        async function recognizeDocument(
-          worker,
-          image,
-          width,
-          height,
-          onStage = () => {},
-        ) {
-          await worker.setParameters({
-            tessedit_pageseg_mode: Tesseract.PSM.AUTO,
-            preserve_interword_spaces: "1",
-          });
-          const initial = await worker.recognize(
-              image,
-              {},
-              { text: true, blocks: true },
-            ),
-            regions = columnRegions(initial.data, width, height);
-          if (!regions) return layoutText(initial.data, width);
-          onStage(
-            "Zwei Spalten gefunden. Textbereiche werden einzeln gelesen …",
-          );
-          await worker.setParameters({
-            tessedit_pageseg_mode: Tesseract.PSM.SINGLE_BLOCK,
-            preserve_interword_spaces: "1",
-          });
-          try {
-            const header = await worker.recognize(
-                image,
-                { rectangle: regions.header },
-                { text: true, blocks: true },
-              ),
-              left = await worker.recognize(
-                image,
-                { rectangle: regions.left },
-                { text: true, blocks: true },
-              ),
-              right = await worker.recognize(
-                image,
-                { rectangle: regions.right },
-                { text: true, blocks: true },
-              ),
-              headerText = regionText(header.data, true),
-              leftText = regionText(left.data, false, false),
-              rightText = regionText(right.data),
-              continues = leftText && !/[.!?…:;»”)]$/.test(leftText),
-              body = continues
-                ? `${leftText} ${rightText}`
-                : [leftText, rightText].filter(Boolean).join("\n\n");
-            return {
-              text: [headerText, body].filter(Boolean).join("\n\n"),
-              columns: 2,
-            };
-          } finally {
-            await worker.setParameters({
-              tessedit_pageseg_mode: Tesseract.PSM.AUTO,
-              preserve_interword_spaces: "1",
-            });
-          }
         }
         const azureImageLimit = 3_750_000;
         const canvasToJpeg = (canvas, quality) =>
@@ -2871,6 +1767,14 @@
           } finally {
             bitmap.close?.();
           }
+        }
+        function imageBase64(blob) {
+          return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result).split(",")[1]);
+            reader.onerror = () => reject(new Error("Das Foto konnte nicht gelesen werden."));
+            reader.readAsDataURL(blob);
+          });
         }
         const azureEndpoint =
             "https://sehen-dokumente-20261116.cognitiveservices.azure.com",
@@ -3657,12 +2561,7 @@
             analyzeUrl =
               azureEndpoint +
               "/documentintelligence/documentModels/prebuilt-layout:analyze?api-version=2024-11-30&locale=de-DE",
-            photo = key === null ? await new Promise((resolve, reject) => {
-              const reader = new FileReader();
-              reader.onload = () => resolve(String(reader.result).split(",")[1]);
-              reader.onerror = () => reject(new Error("Das Foto konnte nicht gelesen werden."));
-              reader.readAsDataURL(blob);
-            }) : null,
+            photo = key === null ? await imageBase64(blob) : null,
             response = key === null ? await sehenRequest("sehen-documents", {
               image: photo, type: blob.type || "image/jpeg",
             }, signal) : await fetch(analyzeUrl, {
@@ -3787,7 +2686,7 @@
           const button = $("dailyAgain");
           const preparing = button.getAttribute("aria-busy") === "true",
             playing = !preparing && speechActive && !speechPaused;
-          button.disabled = preparing || !$("dailyOutput").querySelector(".speech-sentence");
+          button.disabled = preparing || !readingText.trim() || !$("dailyOutput").querySelector(".speech-sentence");
           button.querySelector("use").setAttribute("href", playing ? "#icon-pause" : "#icon-play");
           button.setAttribute("aria-label", preparing ? "Vorlesen wird vorbereitet" :
             playing ? "Pausieren" : speechPaused ? "Weiterhören" : "Vorlesen");
@@ -4461,21 +3360,6 @@
             );
           });
         }
-        async function speakAzure(text, voice, statusId = "dailyStatus") {
-          const settings = speechSettings();
-          if (!settings.key)
-            throw new Error("Azure Speech ist noch nicht eingerichtet.");
-          stopSpeech();
-          const generation = speechGeneration,
-            selectedVoice = voice || settings.voice,
-            segments = displayedSpeechSegments(
-              text,
-              statusId === "dailyStatus",
-            );
-          if (!segments.length) return false;
-          localStorage.setItem(speechVoiceStorage, selectedVoice);
-          return playSpeechSegments(segments, (text) => azureSpeechAudio(text, selectedVoice, settings), generation, statusId);
-        }
         async function playSpeechSegments(segments, synthesize, generation, statusId) {
           setSpeechStartControl("preparing");
           const prepareAudio = (segment) => synthesize(segment.text).then(
@@ -4700,6 +3584,39 @@
           audio.delete(id);
           audio.delete(archivePinKey(id));
           audio.delete(archiveReadingKey(id));
+          audio.delete(archiveReviewRange(id));
+        }
+        function archiveReviewRange(id) {
+          const prefix = "review:" + id + ":";
+          return IDBKeyRange.bound(prefix, prefix + "\uffff");
+        }
+        const isArchiveReview = (id) => id.startsWith("ki-");
+        function reviewedArchiveId(entry) {
+          return archiveImportHash([entry.id, entry.createdAt, entry.reprocessedAt ?? null])
+            .then((hash) => "ki-" + hash);
+        }
+        async function readArchiveReviewPages(entry) {
+          let request;
+          await scanArchiveTransaction("readonly", (_documents, store) => {
+            request = store.getAll(archiveReviewRange(entry.id));
+          });
+          return new Map(request.result.filter(({ revision, createdAt }) =>
+            revision === (entry.reprocessedAt ?? null) && createdAt === entry.createdAt)
+            .map((page) => [page.index, page]));
+        }
+        async function saveArchiveReviewPage(entry, index, result) {
+          let saved = false;
+          await scanArchiveTransaction("readwrite", (documents, store) => {
+            const current = documents.get(entry.id);
+            current.onsuccess = () => {
+              if (!current.result || current.result.reprocessedAt !== entry.reprocessedAt ||
+                  current.result.createdAt !== entry.createdAt) return;
+              store.put({ ...result, index, revision: entry.reprocessedAt ?? null, createdAt: entry.createdAt },
+                "review:" + entry.id + ":" + index);
+              saved = true;
+            };
+          });
+          if (!saved) throw new Error("Der Eintrag wurde inzwischen geändert oder gelöscht.");
         }
         async function readArchivedScan(id) {
           let entry, audio, pin, position;
@@ -4854,6 +3771,7 @@
             files = [
               ["scan.json", json({
                 title: entry.title,
+                ...(isArchiveReview(entry.id) ? { variant: "qwen" } : {}),
                 createdAt: new Date(entry.createdAt).toISOString(),
                 ...(entry.originalCreatedAt ? { originalCreatedAt: entry.originalCreatedAt } : {}),
                 sourceCommit: entry.sourceCommit ?? null,
@@ -5000,7 +3918,6 @@
           resetArchiveKeepConfirmation();
           button.disabled = true;
           try {
-            await pendingArchiveSave;
             localStorage.setItem(archiveKeepDaysKey, String(days));
             try {
               await purgeExpiredScans();
@@ -5104,25 +4021,6 @@
             id, createdAt: Date.now(), title: archiveTitle(pages, text), pageCount: pages.length,
             pages, text, diagnostics, events: events.slice(-60),
           };
-        }
-        function archiveScan(pages, text, diagnostics, forPlayback = true) {
-          const entry = archiveEntry(pages, text, diagnostics);
-          const scan = { id: entry.id, createdAt: entry.createdAt, audio: null };
-          if (forPlayback) activeArchivedScan = scan;
-          pendingArchiveSave = scan.saved = (async () => {
-            try {
-              entry.sourceCommit = await archiveVersion();
-              await purgeExpiredScans();
-              await scanArchiveTransaction("readwrite", (documents) => documents.put(entry));
-              archiveSaveFailed = false;
-              return true;
-            } catch (error) {
-              archiveSaveFailed = true;
-              log("Scan konnte nicht archiviert werden: " + error.message);
-              return false;
-            }
-          })();
-          return scan;
         }
         const draftKey = (id) => "draft:" + id,
           draftPageKey = (id, index) => "draft-page:" + id + ":" + index;
@@ -5350,13 +4248,84 @@
             synthesizer.close();
           }
         }
-        async function reprocessArchivedScan(id, button) {
+        async function requestArchiveReview(data) {
+          const response = await sehenRequest("sehen-document-review", data, AbortSignal.timeout(50000));
+          const result = await response.json().catch(() => null);
+          if (!response.ok || !result)
+            throw new Error(result?.message || "Die KI-Nachkontrolle ist gerade nicht erreichbar (HTTP " + response.status + ").");
+          return result;
+        }
+        async function reviewImage(image, layout) {
+          const blob = await imageBlob(image),
+            angle = layout.rawResponse?.analyzeResult?.pages?.[0]?.angle || 0,
+            turn = Math.abs(angle - Math.round(angle / 90) * 90) <= 15 ? Math.round(angle / 90) % 4 : 0;
+          if (!turn) return blob;
+          const bitmap = await createImageBitmap(blob);
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = turn % 2 ? bitmap.height : bitmap.width;
+            canvas.height = turn % 2 ? bitmap.width : bitmap.height;
+            const context = canvas.getContext("2d", { alpha: false });
+            context.translate(canvas.width / 2, canvas.height / 2);
+            context.rotate(-turn * Math.PI / 2);
+            context.drawImage(bitmap, -bitmap.width / 2, -bitmap.height / 2);
+            return await compactCanvasForAzure(canvas, true);
+          } finally {
+            bitmap.close?.();
+          }
+        }
+        async function reviewArchivedPage(image, layout) {
+          const original = layout.blocks || [];
+          if (!original.some(({ text, caption }) => text || caption))
+            return { layout: { ...layout, qwenReviewed: true }, changed: 0, rejected: 0 };
+          const blocks = original.map((block, id) => ({
+            id, kind: block.kind,
+            text: block.kind === "figure" ? block.caption || "" : block.text || "",
+            level: block.headingLevel,
+          }));
+          const blob = await reviewImage(image, layout);
+          const { order, edits, joins, rejected } = await requestArchiveReview({
+            type: blob.type || "image/jpeg", image: await imageBase64(blob), blocks,
+          });
+          const editsById = new Map(edits.map((edit) => [edit.id, edit])),
+            joinAfter = new Set(joins), revised = [];
+          let changed = edits.length + joins.length;
+          if (order.some((id, index) => id !== index)) changed++;
+          for (const [index, id] of order.entries()) {
+            const block = { ...original[id] }, edit = editsById.get(id);
+            if (edit?.text != null) block[block.kind === "figure" ? "caption" : "text"] = edit.text;
+            if (edit?.level === "paragraph") {
+              block.kind = "paragraph";
+              delete block.headingLevel;
+            } else if (edit?.level) {
+              block.kind = "heading";
+              block.headingLevel = edit.level;
+            }
+            if (joinAfter.has(order[index - 1])) {
+              const previous = revised.at(-1), left = previous.text.trimEnd(), right = block.text.trimStart();
+              previous.text = /\p{L}[-¬]$/u.test(left) && /^\p{Ll}/u.test(right)
+                ? left.slice(0, -1) + right : left + " " + right;
+              previous.lastLinePosition = block.lastLinePosition;
+              previous.shortLastLine = block.shortLastLine;
+            } else revised.push(block);
+          }
+          return {
+            layout: {
+              ...layout, blocks: revised,
+              qwenReviewed: true,
+              startsArticle: layout.startsArticle || revised.some(({ headingLevel }) => headingLevel === "title"),
+              diagnostics: layout.diagnostics + "; Qwen: " + changed + " Änderungen, " + rejected + " Vorschläge verworfen",
+            },
+            changed, rejected,
+          };
+        }
+        async function reprocessArchivedScan(id, useReview = false) {
           if (archiveReprocessing) {
             showArchiveStatus("Ein Scan wird bereits neu verarbeitet.");
             return;
           }
           archiveReprocessing = true;
-          button.disabled = true;
+          $("archiveReprocess").disabled = $("archiveReview").disabled = true;
           clearArchiveDeletion();
           clearArchiveDownload();
           const generation = archiveViewGeneration,
@@ -5370,27 +4339,79 @@
               hasAudio = Boolean(originalAudio?.blob?.size),
               settings = hasAudio ? speechSettings() : null,
               captures = [], reusedPages = [];
-            if (hasAudio && !sehenAccess() && !settings.key)
-              throw new Error("Bitte zuerst Azure Speech in der Verwaltung einrichten.");
+            let changes = 0, rejected = 0, reviewedPages = 0;
+            if (isArchiveReview(id)) throw new Error("Wähle für eine Neuverarbeitung die Azure-Fassung im Archiv.");
             if (!entry.pages.length || entry.pages.some(({ image }) => !image))
               throw new Error("Mindestens ein Originalfoto fehlt.");
+            const legacyReview = !isArchiveReview(id) && entry.pages.some(({ layout }) => layout?.qwenReviewed),
+              alternateId = useReview || legacyReview ? await reviewedArchiveId(entry) : null;
+            if (useReview) {
+              if (legacyReview) {
+                report("Dieser ältere Eintrag enthält bereits die KI-Fassung. Mit «Neu verarbeiten» legst du die Azure-Fassung wieder daneben an.", "warning");
+                return;
+              }
+              if (await readArchivedScan(alternateId)) {
+                report("Die KI-Fassung steht bereits als eigener Eintrag im Archiv.", "success");
+                return;
+              }
+            }
+            if (hasAudio && !sehenAccess() && !settings.key)
+              throw new Error("Bitte zuerst Azure Speech in der Verwaltung einrichten.");
+            const checkpoint = useReview ? await readArchiveReviewPages(entry) : new Map();
+            if (useReview) {
+              if (!sehenAccess()) throw new Error("Für die KI-Nachkontrolle ist der Sehen-Zugang nötig.");
+              if (entry.pages.some(({ layout }, index) => !layout?.qwenReviewed && !checkpoint.get(index)?.layout.qwenReviewed)) {
+                report("KI-Nachkontrolle wird vorbereitet …");
+                await requestArchiveReview({ operation: "status" });
+              }
+            }
             for (const [index, page] of entry.pages.entries()) {
               const { image } = page, number = index + 1,
                 pageLabel = "Seite " + number + " von " + entry.pages.length,
-                savedResponse = page.rawResponse ?? page.layout?.rawResponse;
-              report(pageLabel + " wird neu erkannt …");
+                savedResponse = page.rawResponse ?? page.layout?.rawResponse,
+                hasAzureResult = savedResponse?.status === "succeeded" && savedResponse.analyzeResult,
+                pending = checkpoint.get(index);
               let layout;
-              try {
-                layout = await recognizeScanPhoto(image, false);
-              } catch (error) {
-                if (!(error instanceof AzureDocumentResultError) ||
-                    savedResponse?.status !== "succeeded" || !savedResponse.analyzeResult)
-                  throw new Error(pageLabel + " · " + error.message, { cause: error });
-                log(pageLabel + " · " + error.message + " Gespeicherte Azure-Rohdaten werden verwendet.");
+              if (pending) {
+                layout = pending.layout;
+                changes += pending.changed || 0;
+                rejected += pending.rejected || 0;
+                if (layout.qwenReviewed) reviewedPages++;
+                reusedPages.push(number);
+              } else if (useReview && page.layout?.blocks?.length) {
+                layout = { ...page.layout, rawResponse: savedResponse };
+                reusedPages.push(number);
+              } else if (useReview && hasAzureResult) {
                 report(pageLabel + " wird mit den gespeicherten Azure-Rohdaten aufbereitet …");
                 layout = await prepareAzureLayout(savedResponse, image, false);
-                layout.diagnostics += "; gespeicherte Azure-Rohdaten verwendet";
                 reusedPages.push(number);
+              } else {
+                report(pageLabel + " wird mit Azure erkannt …");
+                try {
+                  layout = await recognizeScanPhoto(image, false);
+                  if (useReview) await saveArchiveReviewPage(entry, index, { layout });
+                } catch (error) {
+                  if (!(error instanceof AzureDocumentResultError) || !hasAzureResult)
+                    throw new Error(pageLabel + " · " + error.message, { cause: error });
+                  log(pageLabel + " · " + error.message + " Gespeicherte Azure-Rohdaten werden verwendet.");
+                  report(pageLabel + " wird mit den gespeicherten Azure-Rohdaten aufbereitet …");
+                  layout = await prepareAzureLayout(savedResponse, image, false);
+                  layout.diagnostics += "; gespeicherte Azure-Rohdaten verwendet";
+                  reusedPages.push(number);
+                }
+              }
+              if (useReview && !layout.qwenReviewed) {
+                report(pageLabel + " wird mit Qwen nachgeprüft …");
+                try {
+                  const review = await reviewArchivedPage(image, layout);
+                  await saveArchiveReviewPage(entry, index, review);
+                  layout = review.layout;
+                  changes += review.changed;
+                  rejected += review.rejected;
+                  reviewedPages++;
+                } catch (error) {
+                  throw new Error(pageLabel + " · " + error.message, { cause: error });
+                }
               }
               captures.push({ image, layout });
             }
@@ -5400,8 +4421,20 @@
             const reprocessedAt = new Date().toISOString();
             updated.reprocessedAt = reprocessedAt;
             updated.sourceCommit = await archiveVersion();
+            if (useReview) {
+              updated.id = alternateId;
+              updated.createdAt = Date.now();
+              updated.originalCreatedAt = entry.originalCreatedAt || new Date(entry.createdAt).toISOString();
+              updated.title += " · KI";
+            }
+            const recoveredReview = legacyReview && {
+              ...entry, id: alternateId, createdAt: Date.now(),
+              originalCreatedAt: entry.originalCreatedAt || new Date(entry.createdAt).toISOString(),
+              title: entry.title + " · KI",
+            };
+            const unchangedText = useReview && updated.text === entry.text;
             let rebuilt = null;
-            if (hasAudio) {
+            if (hasAudio && !unchangedText) {
               report("Audio und Zeitmarken werden neu erzeugt …");
               rebuilt = await rebuildArchiveAudio(entry, updated, originalAudio, settings);
             }
@@ -5409,6 +4442,7 @@
             let replaced = false;
             await scanArchiveTransaction("readwrite", (documents, audio) => {
               const current = documents.get(id),
+                alternate = alternateId && documents.getKey(alternateId),
                 pin = audio.get(archivePinKey(id)),
                 currentAudio = audio.get(id);
               currentAudio.onsuccess = () => {
@@ -5419,28 +4453,50 @@
                     latestAudio?.blob?.size !== originalAudio?.blob?.size ||
                     latestAudio?.startIndex !== originalAudio?.startIndex)
                   return;
-                documents.put(updated);
-                if (rebuilt) audio.put(rebuilt.audio, id);
+                if (useReview) {
+                  if (alternate.result === undefined) {
+                    documents.add(updated);
+                    if (rebuilt || (unchangedText && originalAudio))
+                      audio.put(rebuilt?.audio || originalAudio, alternateId);
+                  }
+                } else {
+                  if (recoveredReview && alternate.result === undefined) {
+                    documents.add(recoveredReview);
+                    if (originalAudio) audio.put(originalAudio, alternateId);
+                  }
+                  documents.put(updated);
+                  if (rebuilt) audio.put(rebuilt.audio, id);
+                }
+                audio.delete(archiveReviewRange(id));
+                if (alternateId) {
+                  audio.put(true, archivePinKey(id));
+                  audio.put(true, archivePinKey(alternateId));
+                }
                 replaced = true;
               };
             });
             if (!replaced) throw new Error("Der Eintrag wurde inzwischen geändert oder gelöscht.");
             if (generation !== archiveViewGeneration) return;
+            if (useReview) archiveSelectedId = alternateId;
             const nextView = archiveViewGeneration + 1;
             await openArchiveList();
             if (archiveViewGeneration === nextView) {
-              let message = "Scan neu verarbeitet.";
+              let message = useReview
+                ? "KI-Fassung separat gespeichert. " + reviewedPages + " Seiten geprüft, " + changes + " Änderungen übernommen."
+                : "Scan neu verarbeitet.";
+              if (recoveredReview) message += " Die bisherige KI-Fassung wurde separat behalten.";
+              if (rejected) message += " " + rejected + " Vorschläge verworfen.";
               if (reusedPages.length)
-                message += " Gespeicherte Azure-Rohdaten verwendet (Seiten " + reusedPages.join(", ") + ").";
+                message += " Gespeicherte Azure-Erkennung verwendet (Seiten " + reusedPages.join(", ") + ").";
               if (rebuilt?.resetStart) message += " Das Audio beginnt jetzt am Textanfang.";
               showArchiveStatus(message, "success");
             }
           } catch (error) {
-            report("Neuverarbeitung fehlgeschlagen. " + error.message, "error");
+            report((useReview ? "KI-Nachkontrolle" : "Neuverarbeitung") + " fehlgeschlagen. " + error.message, "error");
             log("Scan-Archiv: " + error.message);
           } finally {
             archiveReprocessing = false;
-            button.disabled = false;
+            $("archiveReprocess").disabled = $("archiveReview").disabled = false;
           }
         }
         function archiveSpeech(scan, startIndex, audioData, boundaries) {
@@ -5695,7 +4751,7 @@
               sourceCommit: typeof metadata.sourceCommit === "string" ? metadata.sourceCommit : null,
               reprocessedAt: typeof metadata.reprocessedAt === "string" ? metadata.reprocessedAt : null,
             },
-            recording, signature,
+            recording, signature, isReview: metadata.variant === "qwen",
           };
         }
         async function storeArchiveZipEntry(entry, recording, legacyTestId) {
@@ -5707,6 +4763,7 @@
               if (existing.result !== undefined || legacy?.result !== undefined) return;
               documents.add(entry);
               if (recording) audio.add(recording, entry.id);
+              if (isArchiveReview(entry.id)) audio.put(true, archivePinKey(entry.id));
               added = true;
             };
           });
@@ -5738,11 +4795,11 @@
               const name = file.webkitRelativePath || file.name;
               setStatus(status.id, "ZIP " + (index + 1) + " von " + files.length + " · " + name);
               try {
-                const { entry, recording, signature } = await restoreArchiveZip(file, signal),
+                const { entry, recording, signature, isReview } = await restoreArchiveZip(file, signal),
                   legacyTestId = !recording && "test-" + await archiveImportHash(
                     [entry.originalCreatedAt, entry.title, entry.reprocessedAt, entry.text],
                   );
-                entry.id = "zip-" + await archiveImportHash(signature);
+                entry.id = (isReview ? "ki-zip-" : "zip-") + await archiveImportHash(signature);
                 if (signal.aborted) return;
                 if (await storeArchiveZipEntry(entry, recording, legacyTestId)) {
                   added++;
@@ -5951,7 +5008,6 @@
             await scanArchiveTransaction("readwrite", (documents) => documents.add(entry));
             if (run.signal.aborted) return;
             archiveSelectedId = entry.id;
-            archiveSaveFailed = false;
             $("archiveTextForm").reset();
             $("archiveTextImport").open = false;
             status.hidden = true;
@@ -5984,12 +5040,16 @@
           $("archiveReadText").onclick = () => openArchivedScan(id);
           $("archiveShowPhotos").onclick = () => openArchivedScan(id, true);
           $("archiveExport").onclick = (event) => prepareArchiveDownload(id, event.currentTarget);
-          $("archiveReprocess").onclick = (event) => reprocessArchivedScan(id, event.currentTarget);
+          $("archiveReprocess").onclick = () => reprocessArchivedScan(id);
+          $("archiveReview").onclick = () => reprocessArchivedScan(id, true);
           $("archiveShowPhotos").classList.toggle("hidden", pageCount === 0);
-          $("archiveReprocess").classList.toggle("hidden", pageCount === 0);
+          const canReprocess = pageCount > 0 && !isArchiveReview(id);
+          $("archiveReprocess").classList.toggle("hidden", !canReprocess);
+          $("archiveReview").classList.toggle("hidden", !canReprocess);
           $("archiveDelete").onclick = () => confirmArchiveDeletion(id, title);
           $("archiveExport").disabled = false;
           $("archiveReprocess").disabled = archiveReprocessing;
+          $("archiveReview").disabled = archiveReprocessing;
           $("archivePin").onclick = async (event) => {
             const button = event.currentTarget;
             button.disabled = true;
@@ -6065,16 +5125,7 @@
             const heading = document.createElement("h2");
             heading.textContent = summary;
             $("dailyOutput").prepend(heading);
-            $("ocrOutput").textContent = text;
-            $("dailyStructure").textContent = diagnostics;
-            $("dailyDownloadRaw").disabled = true;
-            lastAzureAnalysis = null;
-            activeArchivedScan = null;
-            archiveReadingScroll = $("archiveEntries").closest(".book-library-panel").scrollTop;
-            resultFromArchive = true;
-            setDailyMode("result");
-            $("dailyOutput").scrollTop = 0;
-            updateSpeechButton();
+            showReadingResult({ text, diagnostics, fromArchive: true });
           } catch (error) {
             if (isCurrent()) showArchiveStatus("Teiltext konnte nicht geöffnet werden. " + error.message, "error");
           }
@@ -6095,7 +5146,6 @@
           $("archiveEntries").replaceChildren();
           showArchiveStatus("Scans werden geladen …");
           try {
-            await pendingArchiveSave;
             if (generation !== archiveViewGeneration) return;
             const now = Date.now(),
               summaries = [];
@@ -6161,9 +5211,7 @@
               else archiveSelectedId = null;
             }
             $("archiveEntries").closest(".book-library-panel").scrollTop = archiveReadingScroll;
-            if (archiveSaveFailed)
-              showArchiveStatus("Der letzte Scan konnte nicht lokal gespeichert werden.", "error");
-            else if (!archiveSelectedId)
+            if (!archiveSelectedId)
               showArchiveStatus(summaries.length || drafts.length ? "" : "Keine Scans im Archiv.");
           } catch (error) {
             if (generation === archiveViewGeneration)
@@ -6186,6 +5234,20 @@
           if (resumeAt && position.visibleIndex > 0)
             output.scrollTop = resumeAt.getBoundingClientRect().top - output.getBoundingClientRect().top - 4;
           updateSpeechButton();
+        }
+        function showReadingResult({ text, diagnostics, rawAnalysis = null, scan = null, bookSummary = null, fromArchive = false }) {
+          readingText = text;
+          activeArchivedScan = scan;
+          activeBookSummary = bookSummary;
+          lastAzureAnalysis = rawAnalysis;
+          $("dailyStructure").textContent = diagnostics;
+          $("dailyDownloadRaw").disabled = !rawAnalysis;
+          $("dailySpeechError").hidden = true;
+          if (fromArchive)
+            archiveReadingScroll = $("archiveEntries").closest(".book-library-panel").scrollTop;
+          resultFromArchive = fromArchive;
+          setDailyMode("result");
+          restoreReadingPosition(scan?.position ?? bookSummary?.position);
         }
         async function openArchivedScan(id, photosOnly = false) {
           if (archiveImportRun) {
@@ -6224,94 +5286,19 @@
             if (!entry.pages.length) renderPlainReading(entry.title, entry.text);
             else if (!(await renderCapturedPages(entry.pages, () => generation === archiveViewGeneration))) return;
             if (generation !== archiveViewGeneration) return;
-            activeArchivedScan = {
+            const archived = {
               id, createdAt: entry.createdAt, reprocessedAt: entry.reprocessedAt,
               audio, pinned, position, spokenIndex: position?.spokenIndex, saved: Promise.resolve(true),
             };
-            $("ocrOutput").textContent = entry.text || "Kein Text erkannt.";
-            $("dailyStructure").textContent = entry.diagnostics;
-            $("speak").disabled = !entry.text;
-            $("dailyAgain").disabled = !entry.text;
-            lastAzureAnalysis = !entry.pages.length ? null : entry.pages.length === 1
+            const rawAnalysis = !entry.pages.length ? null : entry.pages.length === 1
               ? entry.pages[0].rawResponse
               : { type: "multiple-pages", pages: entry.pages.map((page) => page.rawResponse) };
-            $("dailyDownloadRaw").disabled = !entry.pages.length;
-            archiveReadingScroll = $("archiveEntries").closest(".book-library-panel").scrollTop;
-            resultFromArchive = true;
-            setDailyMode("result");
-            restoreReadingPosition(position);
+            showReadingResult({ text: entry.text, diagnostics: entry.diagnostics, rawAnalysis, scan: archived, fromArchive: true });
           } catch (error) {
             if (generation === archiveViewGeneration)
               showArchiveStatus("Scan konnte nicht geöffnet werden.", "error");
             log("Scan-Archiv: " + error.message);
           }
-        }
-        async function recognize(saveToArchive = false) {
-          let text = "";
-          try {
-            lastAzureAnalysis = null;
-            $("dailyDownloadRaw").disabled = true;
-            $("recognize").disabled = true;
-            setStatus("ocrStatus", "Dokument wird analysiert …");
-            setStatus(
-              "dailyStatus",
-              "Text und Seitenaufteilung werden erkannt …",
-            );
-            const canvas = $("photoCanvas"),
-              recognized = await recognizeDocumentCloud(canvas, (message) =>
-                setStatus("dailyStatus", message),
-              ),
-              { pages: [{ layout }] } = prepareScanPages([{ layout: recognized }]);
-            text = layout.text;
-            $("ocrOutput").textContent = text || "Kein Text erkannt.";
-            renderStructuredResult(layout, canvas);
-            $("dailyStructure").textContent =
-              layout.diagnostics || "Keine Strukturdaten verfügbar.";
-            $("speak").disabled = !text;
-            $("dailyAgain").disabled = !text;
-            const message = text
-              ? "Dokumentstruktur und Absätze erkannt."
-              : "Es wurde kein Text erkannt.";
-            if (saveToArchive) {
-              try {
-                archiveScan([{
-                  image: canvas.toDataURL("image/jpeg", 0.9),
-                  layout,
-                  rawResponse: layout.rawResponse,
-                }], text, layout.diagnostics);
-              } catch (error) {
-                log("Scan konnte nicht archiviert werden: " + error.message);
-              }
-            }
-            setStatus("ocrStatus", message, text ? "success" : "warning");
-            setStatus(
-              "dailyStatus",
-              message,
-              text ? "success" : "warning",
-            );
-            log(
-              "Azure-Dokumenterkennung abgeschlossen; Zeichen: " +
-                text.length +
-                "; Absätze: " +
-                layout.paragraphs,
-            );
-          } catch (error) {
-            $("dailyStructure").textContent =
-              "Erkennungsfehler: " + error.message;
-            setStatus(
-              "ocrStatus",
-              "Texterkennung fehlgeschlagen: " + error.message,
-              "error",
-            );
-            setStatus(
-              "dailyStatus",
-              "Texterkennung fehlgeschlagen: " + error.message,
-              "error",
-            );
-          } finally {
-            $("recognize").disabled = false;
-          }
-          return text;
         }
         function completeReadingSpeech() {
           const reading = activeArchivedScan || activeBookSummary;
@@ -6320,6 +5307,7 @@
           scheduleReadingPositionSave();
         }
         async function speak(startSentence = null) {
+          if (!readingText.trim()) return;
           $("dailySpeechError").hidden = true;
           const sentences = Array.from($("dailyOutput").querySelectorAll(".speech-sentence")),
             startIndex = startSentence ? sentences.indexOf(startSentence) : 0,
@@ -6330,11 +5318,11 @@
           const settings = speechSettings();
           if (!playback && !sehenAccess() && !settings.key) {
             const message = "Sprachausgabe ist noch nicht eingerichtet.";
-            setStatus("ocrStatus", message, "error");
-            return setStatus("dailyStatus", message, "error");
+            $("dailySpeechError").hidden = false;
+            return setStatus("dailySpeechError", message, "error");
           }
           const plan = continuousSpeechPlan(
-            $("ocrOutput").textContent,
+            readingText,
             startSentence,
           );
           if (!plan.text) return;
@@ -6347,7 +5335,6 @@
               return;
             }
             setStatus("dailyStatus", "Vorlesen wird vorbereitet …");
-            setStatus("ocrStatus", "Vorlesen wird vorbereitet …");
             if (sehenAccess() && !google) {
               setSpeechStartControl("preparing");
               const generated = await sehenAzureRecording(plan.text, voice, () => generation === speechGeneration,
@@ -6385,18 +5372,13 @@
             if (!completed || generation !== speechGeneration) return;
             completeReadingSpeech();
             if (google) stopSpeech();
-            setStatus(
-              "ocrStatus",
-              "Text wurde vorgelesen.",
-              "success",
-            );
+            setStatus("dailyStatus", "Text wurde vorgelesen.", "success");
           } catch (error) {
             if (generation !== speechGeneration) return;
             stopSpeech();
             const message = "Vorlesen fehlgeschlagen. " + error.message;
             $("dailySpeechError").hidden = false;
             setStatus("dailySpeechError", message, "error");
-            setStatus("ocrStatus", message, "error");
           }
         }
         function createPageCapture(source) {
@@ -6474,17 +5456,16 @@
           $("scanUndo").disabled = scanRecognizing || !!scanDraft || !count;
           $("scanFinish").setAttribute("aria-busy", String(scanRecognizing));
         }
-        function showScanCapture(removed = false) {
+        function updateScanCaptureStatus(removed = false) {
           const count = scanCaptures.length;
           updateScanCaptureControls();
-          setStatus(
-            "scanStatus",
-            (removed ? "Letzte Aufnahme entfernt. " : "") + (count
-              ? count + (count === 1 ? " Seite aufgenommen." : " Seiten aufgenommen.")
-              : "Für eine Aufnahme auf die Kamera tippen."),
-            "success",
-          );
+          const message = removed
+            ? "Letzte Aufnahme entfernt. " + (count ? "Noch " + count + (count === 1 ? " Foto." : " Fotos.") : "Kein Foto mehr.")
+            : (count ? count + (count === 1 ? " Foto aufgenommen." : " Fotos aufgenommen.") : "Für eine Aufnahme auf die Kamera tippen.");
+          setStatus("scanStatus", message, "success");
         }
+        const pageAlignmentStorage = "sehen-page-alignment";
+        const pageAlignmentEnabled = () => localStorage.getItem(pageAlignmentStorage) !== "off";
         async function startScan() {
           stopSpeech();
           const session = new AbortController();
@@ -6496,7 +5477,7 @@
           $("daily").classList.add("hidden");
           $("scan").classList.remove("hidden");
           document.body.classList.add("scan-open");
-          showScanCapture();
+          updateScanCaptureStatus();
           const video = $("scanVideo"), ok = await restoreCamera(session.signal, video);
           if (session.signal.aborted) return;
           if (!ok)
@@ -6505,9 +5486,19 @@
               "Kamera konnte nicht gestartet werden.",
               "error",
             );
-          showScanCapture();
+          updateScanCaptureStatus();
+          if (pageAlignmentEnabled() && typeof startPageAlignment === "function") {
+            startPageAlignment(video, $("scanPageOutline"), session.signal, {
+              canScan: () => !$("scanCapture").disabled,
+              announceReady: () => {
+                if (interfaceAnnouncement && !interfaceAnnouncement.paused) return false;
+                announceInterface("scan-page-ready");
+                return true;
+              },
+            });
+          }
         }
-        async function playCaptureSound() {
+        async function playScanConfirmationTone() {
           const Audio = window.AudioContext || window.webkitAudioContext;
           if (!Audio) return;
           try {
@@ -6523,20 +5514,34 @@
             tone.start(start);
             tone.stop(start + 0.09);
           } catch {
-            // The count confirms capture on devices that suppress the tone.
+            // The on-screen count also confirms the change when sound is unavailable.
           }
         }
-        function announceCapture(count) {
-          const session = scanSession;
-          captureAnnouncement ||= new Audio();
-          captureAnnouncement.pause();
-          captureAnnouncement.src = "capture-audio/" + count + ".mp3";
-          captureAnnouncement.play().catch(() => {
-            if (scanSession === session && scanCaptures.length === count && !scanRecognizing)
-              playCaptureSound();
+        function playInterfaceAnnouncement(filename) {
+          interfaceAnnouncement ||= new Audio();
+          interfaceAnnouncement.pause();
+          interfaceAnnouncement.src = new URL("capture-audio/" + filename + ".mp3", location.href).href;
+          return interfaceAnnouncement.play();
+        }
+        function announceScanCount(removed = false) {
+          const session = scanSession, count = scanCaptures.length,
+            filename = (removed ? "remaining-" : "") + count;
+          playInterfaceAnnouncement(filename).catch((error) => {
+            if (error.name !== "AbortError" && scanSession === session && interfaceAnnouncement.src.endsWith("/" + filename + ".mp3") &&
+                scanCaptures.length === count && !scanRecognizing && !document.hidden)
+              playScanConfirmationTone();
           });
         }
-        function captureScanRegion() {
+        function announceInterface(filename) {
+          playInterfaceAnnouncement(filename).catch((error) => {
+            if (error.name !== "AbortError") log("Tastenansage: " + error.message);
+          });
+        }
+        function announceBook(action) {
+          const audio = $("bookAudio");
+          if (audio.paused || audio.ended) announceInterface("book-" + action);
+        }
+        function captureScanPage() {
           if (scanRecognizing || scanDraft || scanSession?.signal.aborted) return;
           const video = $("scanVideo");
           if (!stream || !video.videoWidth)
@@ -6562,15 +5567,15 @@
               " × " +
               capture.height,
           );
-          showScanCapture();
-          announceCapture(scanCaptures.length);
+          updateScanCaptureStatus();
+          announceScanCount();
         }
         function undoScanCapture() {
           if (!scanSession || scanSession.signal.aborted || scanRecognizing || scanDraft || !scanCaptures.length)
             return;
-          captureAnnouncement?.pause();
           scanCaptures.pop();
-          showScanCapture(true);
+          updateScanCaptureStatus(true);
+          announceScanCount(true);
         }
         function repairPageBoundary(previous, current) {
           if (!previous || !current || current.startsArticle) return;
@@ -6672,7 +5677,7 @@
           const session = scanSession;
           if (!session || !scanCaptures.length || scanRecognizing) return;
           scanRecognizing = true;
-          showScanCapture();
+          updateScanCaptureStatus();
           $("scanProgress").classList.remove("hidden");
           $("scanProgress").value = 0;
           const captures = scanCaptures, count = captures.length;
@@ -6695,25 +5700,18 @@
             const { pages, text: combinedText, diagnostics } = entry;
             if (!(await renderCapturedPages(pages, () => !session.signal.aborted)) ||
                 session.signal.aborted) return;
-            $("ocrOutput").textContent = combinedText || "Kein Text erkannt.";
-            $("dailyStructure").textContent = diagnostics;
-            $("speak").disabled = !combinedText;
-            $("dailyAgain").disabled = !combinedText;
-            lastAzureAnalysis = count === 1 ? pages[0].rawResponse?.analyzeResult : {
+            const rawAnalysis = count === 1 ? pages[0].rawResponse?.analyzeResult : {
               type: "multiple-pages",
               pages: pages.map((page) => page.rawResponse?.analyzeResult),
             };
-            $("dailyDownloadRaw").disabled = false;
-            activeArchivedScan = draft.temporary ? null :
+            const archived = draft.temporary ? null :
               { id: entry.id, createdAt: entry.createdAt, audio: null, saved: Promise.resolve(true) };
             stopCamera();
             document.body.classList.remove("scan-open");
             $("scan").classList.add("hidden");
             $("daily").classList.remove("hidden");
-            captureAnnouncement?.pause();
-            setDailyMode("result");
-            resultFromArchive = false;
-            $("dailyOutput").scrollTop = 0;
+            interfaceAnnouncement?.pause();
+            showReadingResult({ text: combinedText, diagnostics, rawAnalysis, scan: archived });
             if (draft.temporary) {
               const warning = document.createElement("p");
               warning.className = "status warning";
@@ -6722,10 +5720,7 @@
               $("dailyOutput").prepend(warning);
               setStatus("dailyStatus", warning.textContent, "warning");
             } else setStatus("dailyStatus", count + (count === 1 ? " Seite erkannt." : " Seiten erkannt."), "success");
-            log(
-              "Text erkannt; Seiten: " + count,
-            );
-            scanCaptures = [];
+            log("Text erkannt; Seiten: " + count);
           } catch (error) {
             if (session.signal.aborted) return;
             setStatus(
@@ -6752,7 +5747,7 @@
           scanSession = null;
           scanCaptures = [];
           scanDraft = null;
-          captureAnnouncement?.pause();
+          interfaceAnnouncement?.pause();
           $("scanProgress").classList.add("hidden");
           stopSpeech();
           stopCamera();
@@ -6760,215 +5755,8 @@
           document.body.classList.remove("scan-open");
           $("scan").classList.add("hidden");
           $("daily").classList.remove("hidden");
-          setDailyMode("home");
-          setStatus("dailyStatus", "Was möchtest du tun?");
+          showHome();
         }
-        function saveResult(test, result) {
-          const data = results();
-          data[test] = { result, at: new Date().toISOString() };
-          localStorage.setItem(resultKey, JSON.stringify(data));
-          renderResults();
-        }
-        function renderResults() {
-          const data = results();
-          document
-            .querySelectorAll("[data-test]")
-            .forEach((group) =>
-              group
-                .querySelectorAll("button")
-                .forEach((button) =>
-                  button.setAttribute(
-                    "aria-pressed",
-                    String(
-                      data[group.dataset.test]?.result ===
-                        button.dataset.result,
-                    ),
-                  ),
-                ),
-            );
-          $("summary").replaceChildren(
-            ...Object.entries(names).map(([key, label]) => {
-              const value = data[key]?.result || "open",
-                card = document.createElement("div"),
-                badge = document.createElement("span"),
-                title = document.createElement("strong");
-              card.className = "notice";
-              badge.className =
-                "badge " +
-                (value === "pass" ? "ok" : value === "fail" ? "no" : "open");
-              badge.textContent =
-                value === "pass"
-                  ? "Bestanden"
-                  : value === "fail"
-                    ? "Nicht bestanden"
-                    : "Offen";
-              title.textContent = label;
-              card.append(title, document.createElement("br"), badge);
-              return card;
-            }),
-          );
-        }
-        function copyResults() {
-          const data = results(),
-            lines = [
-              "Sehen – Machbarkeitstests",
-              new Date().toLocaleString("de-CH"),
-              "",
-            ];
-          Object.entries(names).forEach(([key, label]) =>
-            lines.push(
-              label +
-                ": " +
-                ({ pass: "BESTANDEN", fail: "NICHT BESTANDEN", open: "OFFEN" }[
-                  data[key]?.result
-                ] || "OFFEN"),
-            ),
-          );
-          lines.push(
-            "",
-            "Notizen:",
-            $("notes").value,
-            "",
-            "Diagnose:",
-            ...events,
-          );
-          navigator.clipboard
-            .writeText(lines.join("\n"))
-            .then(() =>
-              setStatus(
-                "returnStatus",
-                "Ergebnisse wurden kopiert.",
-                "success",
-              ),
-            )
-            .catch((error) =>
-              setStatus(
-                "returnStatus",
-                "Kopieren fehlgeschlagen: " + error.message,
-                "error",
-              ),
-            );
-        }
-        $("start").onclick = restoreCamera;
-        $("refresh").onclick = findCameras;
-        $("save").onclick = async () => {
-          const id = $("cameras").value,
-            camera = devices.find((d) => d.deviceId === id);
-          if (!camera)
-            return setStatus(
-              "cameraStatus",
-              "Bitte eine Kamera auswählen.",
-              "warning",
-            );
-          if (await startCamera(id)) {
-            const track = stream.getVideoTracks()[0],
-              settings = track.getSettings();
-            localStorage.setItem(
-              cameraKey,
-              JSON.stringify({
-                id: settings.deviceId || id,
-                label: track.label || camera.label,
-                facingMode: settings.facingMode || "",
-              }),
-            );
-            showSaved();
-            log("Kameraauswahl mit Ausrichtung gespeichert.");
-          }
-        };
-        $("forget").onclick = () => {
-          localStorage.removeItem(cameraKey);
-          showSaved();
-          log("Kameraauswahl zurückgesetzt.");
-        };
-        $("stop").onclick = () => {
-          stopCamera();
-          setStatus("cameraStatus", "Kamera gestoppt.");
-        };
-        $("photo").onclick = takePhoto;
-        $("sharePhoto").onclick = sharePhoto;
-        function audibleBook() {
-          const raw = $("audibleId").value.trim();
-          if (!raw) return null;
-          let asin = "",
-            web = "";
-          if (/^https?:\/\//i.test(raw)) {
-            try {
-              const url = new URL(raw);
-              if (
-                !/(^|\.)audible\.(de|com|co\.uk|com\.au|fr|it|es|ca|co\.jp|in)$/i.test(
-                  url.hostname,
-                )
-              )
-                return null;
-              asin =
-                (url.pathname.match(/([A-Z0-9]{10})(?:\/)?$/i) ||
-                  url.search.match(/(?:asin|productId)=([A-Z0-9]{10})/i) ||
-                  [])[1] || "";
-              web = url.href;
-            } catch {
-              return null;
-            }
-          } else asin = (raw.match(/^([A-Z0-9]{10})$/i) || [])[1] || "";
-          if (!asin) return null;
-          asin = asin.toUpperCase();
-          return {
-            asin,
-            web: web || "https://www.audible.de/pd/" + encodeURIComponent(asin),
-            app:
-              "audible://" +
-              (web || "www.audible.de/pd/" + encodeURIComponent(asin)).replace(
-                /^https?:\/\//i,
-                "",
-              ),
-          };
-        }
-        $("runShortcut").onclick = () => {
-          const name = $("shortcutName").value.trim();
-          if (!name)
-            return setStatus(
-              "shortcutStatus",
-              "Bitte den Namen des Kurzbefehls eingeben.",
-              "warning",
-            );
-          localStorage.setItem("sehen-shortcut-name", name);
-          openExternal(
-            "shortcuts://run-shortcut?name=" + encodeURIComponent(name),
-            "Kurzbefehle",
-            "shortcutStatus",
-          );
-        };
-        $("openAudibleApp").onclick = () =>
-          openExternal("audible://", "Audible", "audibleStatus");
-        $("openAudibleWeb").onclick = () => {
-          const book = audibleBook();
-          if (!book)
-            return setStatus(
-              "audibleStatus",
-              "Bitte den vollständigen Audible-Link einfügen. Du findest ihn beim Hörbuch unter „Teilen“ → „Link kopieren“.",
-              "warning",
-            );
-          localStorage.setItem("sehen-audible-id", $("audibleId").value.trim());
-          openExternal(
-            book.app,
-            "Audible-Hörbuch",
-            "audibleStatus",
-          );
-        };
-        $("openAudiblePlayer").onclick = () => {
-          const book = audibleBook();
-          if (!book)
-            return setStatus(
-              "audibleStatus",
-              "Bitte zuerst den Audible-Link des Hörbuchs einfügen.",
-              "warning",
-            );
-          localStorage.setItem("sehen-audible-id", $("audibleId").value.trim());
-          openExternal(
-            "audible://openplayer?asin=" + encodeURIComponent(book.asin),
-            "Audible-Direktlink",
-            "audibleStatus",
-          );
-        };
         function magnifierPanLimits() {
           const stage = $("magnifierVideo").parentElement,
             zoom = magnifierZoomLevels[magnifierZoomIndex];
@@ -7033,6 +5821,7 @@
           $("magnifierMinus").disabled = magnifierZoomIndex === 0;
           $("magnifierPlus").disabled =
             magnifierZoomIndex === magnifierZoomLevels.length - 1;
+          if (change) announceInterface(change > 0 ? "magnifier-larger" : "magnifier-smaller");
         }
         function updateMagnifierFilter(change = 0) {
           magnifierFilterIndex =
@@ -7053,21 +5842,7 @@
             "Kontrast: " + name.toLowerCase() + ".",
             "success",
           );
-        }
-        function rememberActiveCamera() {
-          const track = stream?.getVideoTracks()[0];
-          if (!track) return;
-          const settings = track.getSettings();
-          localStorage.setItem(
-            cameraKey,
-            JSON.stringify({
-              id: settings.deviceId || "",
-              label: track.label || "Kamera",
-              facingMode: settings.facingMode || "",
-            }),
-          );
-          showSaved();
-          log("Aktive Lupe-Kamera gespeichert: " + (track.label || "Kamera"));
+          if (change) announceInterface(nextIsColor ? "magnifier-monochrome" : "magnifier-color");
         }
         async function startMagnifier() {
           const session = new AbortController(),
@@ -7098,59 +5873,31 @@
             "success",
           );
         }
-        async function switchMagnifierCamera() {
-          await findCameras();
-          if (devices.length < 2)
-            return setStatus(
-              "magnifierStatus",
-              "Keine weitere Kamera gefunden. USB-Kamera anschließen und erneut versuchen.",
-              "warning",
-            );
-          const currentId = stream?.getVideoTracks()[0]?.getSettings().deviceId,
-            index = devices.findIndex(
-              (device) => device.deviceId === currentId,
-            ),
-            next = devices[(index + 1 + devices.length) % devices.length];
-          setStatus(
-            "magnifierStatus",
-            "Wechsle zu " + (next.label || "Kamera") + " …",
-          );
-          if (await startCamera(next.deviceId, "environment", false, magnifierCamera?.signal, $("magnifierVideo"))) {
-            rememberActiveCamera();
-            const track = stream.getVideoTracks()[0];
-            setStatus(
-              "magnifierStatus",
-              "Aktive Kamera: " + (track.label || next.label || "Kamera"),
-              "success",
-            );
-          } else
-            setStatus(
-              "magnifierStatus",
-              "Diese Kamera konnte nicht gestartet werden.",
-              "error",
-            );
-        }
         async function toggleMagnifierFreeze() {
           if (!stream) return;
+          const session = magnifierCamera;
           if (magnifierFrozen) {
             try {
               await $("magnifierVideo").play();
             } catch (error) {
-              setStatus("magnifierStatus", error.message, "error");
+              if (magnifierCamera === session) setStatus("magnifierStatus", error.message, "error");
               return;
             }
-            if (!document.body.classList.contains("magnifier-open")) return;
+            if (magnifierCamera !== session || !magnifierFrozen) return;
             magnifierFrozen = false;
             setPictogram("magnifierFreeze", "pause", "Bild anhalten");
             setStatus("magnifierStatus", "Livebild läuft weiter.", "success");
+            announceInterface("magnifier-live");
           } else {
             $("magnifierVideo").pause();
             magnifierFrozen = true;
             setPictogram("magnifierFreeze", "play", "Livebild fortsetzen");
             setStatus("magnifierStatus", "Bild angehalten.", "success");
+            announceInterface("magnifier-freeze");
           }
         }
         function closeMagnifier() {
+          interfaceAnnouncement?.pause();
           magnifierCamera?.abort();
           magnifierCamera = null;
           stopCamera();
@@ -7160,8 +5907,7 @@
           document.body.classList.remove("magnifier-open");
           $("magnifier").classList.add("hidden");
           $("daily").classList.remove("hidden");
-          setDailyMode("home");
-          setStatus("dailyStatus", "Was möchtest du tun?");
+          showHome();
         }
         function setPictogram(id, icon, label) {
           const button = $(id);
@@ -7197,6 +5943,7 @@
             saveReadingPosition();
             activeArchivedScan = null;
             activeBookSummary = null;
+            readingText = "";
           }
           if (!archive) {
             archiveViewGeneration++;
@@ -7510,7 +6257,34 @@
           progress.max = files.length;
           progress.value = 0;
           setStatus(status.id, files.length + " ZIPs gefunden. Abgleich startet …");
-          const imported = new Map(), checkedFolders = new Map(), failures = [],
+          await wait(0);
+          try {
+            const { imported, summaries, failures } = await syncUsbBookFiles(
+              files, selectedFiles,
+              (number, message) => setStatus(status.id, "ZIP " + number + " von " + files.length + " · " + message),
+              (number) => { progress.value = number; },
+            );
+            const results = Array.from(imported.values(), ({ title, done, total, complete }) =>
+              title + " · " + (complete ? "vollständig gespeichert" :
+                done + " von " + total + " Dateien gespeichert"));
+            const summaryMessages = Array.from(summaries.values(), (title) => title + " · Zusammenfassung übernommen");
+            status.hidden = !failures.length && !summaries.size && imported.size > 0;
+            if (!status.hidden)
+              setStatus(status.id, [...results, ...summaryMessages, ...failures].join(" · "),
+                failures.length ? "error" : [...imported.values()].every(({ complete }) => complete) ? "success" : "warning");
+            if (imported.size) navigator.storage?.persist?.().catch(() => false);
+          } catch (error) {
+            setStatus(status.id, "Der Hörbuchabgleich ist fehlgeschlagen. " + error.message, "error");
+          } finally {
+            input.value = "";
+            localBookWriteBusy = false;
+            progress.classList.add("hidden");
+            renderBookLibrary();
+            updateLocalBookStatus();
+          }
+        }
+        async function syncUsbBookFiles(files, selectedFiles, reportPart, partComplete) {
+          const imported = new Map(), checkedFolders = new Map(), summaries = new Map(), failures = [],
             relativePath = (file) => file.webkitRelativePath || file.name,
             parentPath = (file) => relativePath(file).split("/").slice(0, -1).join("/"),
             firstPart = (file) => /^0*1-von-/i.test(file.name),
@@ -7520,16 +6294,15 @@
             Number(firstPart(b)) - Number(firstPart(a)) ||
             a.name.localeCompare(b.name, "de", { numeric: true }));
           try {
-            await wait(0);
             for (const [index, file] of files.entries()) {
               const parent = parentPath(file), checked = checkedFolders.get(parent),
                 [, part, total] = file.name.match(/^(\d+)-von-(\d+)\.zip$/i),
                 parts = checked?.book.usbPackage.parts,
                 expected = parts?.length === Number(total) ? parts[Number(part) - 1] : null,
                 label = relativePath(file).split("/").slice(-2).join("/"),
-                report = (message) => setStatus(status.id, "ZIP " + (index + 1) + " von " + files.length + " · " + message);
+                report = (message) => reportPart(index + 1, message);
               if (expected?.every((path) => checked.keys.has(localBookFileKey(checked.book, path)))) {
-                progress.value = index + 1;
+                partComplete(index + 1);
                 continue;
               }
               report(label + " wird gelesen …");
@@ -7547,6 +6320,7 @@
                   }
                 }
                 const keys = await saveUsbBook(book, entries, report, imported);
+                if (summaryFile && book.summary?.revision) summaries.set(book.id, book.title);
                 if (book.usbPackage && (firstPart(file) || checked))
                   checkedFolders.set(parent, { book, keys });
               } catch (error) {
@@ -7556,25 +6330,12 @@
                   : error.message));
                 if (error.name === "TimeoutError") break;
               }
-              progress.value = index + 1;
+              partComplete(index + 1);
             }
           } catch (error) {
             failures.push(error.name === "QuotaExceededError" ? "Der Speicher auf diesem Gerät ist voll." : error.message);
-          } finally {
-            input.value = "";
-            localBookWriteBusy = false;
-            progress.classList.add("hidden");
-            renderBookLibrary();
-            updateLocalBookStatus();
-            const results = Array.from(imported.values(), ({ title, done, total, complete }) =>
-              title + " · " + (complete ? "vollständig gespeichert" :
-                done + " von " + total + " Dateien gespeichert"));
-            status.hidden = !failures.length && imported.size > 0;
-            if (!status.hidden)
-              setStatus(status.id, [...results, ...failures].join(" · "),
-                failures.length ? "error" : [...imported.values()].every(({ complete }) => complete) ? "success" : "warning");
           }
-          if (imported.size) navigator.storage?.persist?.().catch(() => false);
+          return { imported, summaries, failures };
         }
         let localBookStatusRevision = 0;
         function updateLocalBookStatus(message = "", kind = "") {
@@ -7709,17 +6470,11 @@
           stopSpeech();
           const position = readJSON(bookSummaryPositionKey(book.id), null),
             saved = position?.revision === summary.revision ? position : null;
-          activeBookSummary = {
+          const reading = {
             bookId: book.id, reprocessedAt: summary.revision, position: saved, spokenIndex: saved?.spokenIndex,
           };
-          resultFromArchive = false;
           renderPlainReading("Zusammenfassung · " + book.title, summary.text);
-          $("ocrOutput").textContent = summary.text;
-          $("dailyStructure").textContent = "Hörbuch-Zusammenfassung";
-          $("dailyDownloadRaw").disabled = true;
-          lastAzureAnalysis = null;
-          setDailyMode("result");
-          restoreReadingPosition(saved);
+          showReadingResult({ text: summary.text, diagnostics: "Hörbuch-Zusammenfassung", bookSummary: reading });
           $("dailyOutput").focus({ preventScroll: true });
         }
         function bookHistoryKey(book) {
@@ -7865,10 +6620,12 @@
         }
         function updateBookChapterSearchControls() {
           const searching = !$("bookChapterSearch").classList.contains("hidden");
+          const hasLibrary = (bookLibrary?.books?.length ?? 0) > 1;
+          $("dailyBookWorkspace").classList.toggle("has-book-library", hasLibrary);
           $("bookPlay").classList.toggle("hidden", searching);
           $("bookBack30").classList.toggle("hidden", searching);
           $("bookSearch").classList.toggle("hidden", searching);
-          $("bookLibrary").classList.toggle("hidden", searching || (bookLibrary?.books?.length ?? 0) <= 1);
+          $("bookLibrary").classList.toggle("hidden", searching || !hasLibrary);
           $("bookClose").classList.toggle("hidden", searching);
           $("bookSearchClose").classList.toggle("hidden", !searching);
         }
@@ -7897,6 +6654,7 @@
               if (bookNavigation) return;
               showBookChapterSearch(false);
               $("bookSearch").focus({ preventScroll: true });
+              announceBook("chapter");
               jumpToBookChapter(index);
             };
             rows.append(row);
@@ -8114,8 +6872,15 @@
             chapterIndex: currentChapterIndex, fileIndex: currentBookFileIndex, time: Number(progress.time) || 0,
           }, { autoplay: false, opening: true });
         }
+        function lastAvailableBook() {
+          const selectedId = lastOpenedBookId();
+          return bookLibrary?.books?.find((book) => book.id === selectedId && book.chapters?.length);
+        }
         function showBookLibrary() {
           renderBookLibrary();
+          const back = $("bookLibraryBack");
+          back.title = lastAvailableBook() ? "Zurück zum Hörbuch" : "Zur Startseite";
+          back.setAttribute("aria-label", back.title);
           setDailyMode("books");
           $("bookLibraryCards").parentElement.scrollTop = 0;
         }
@@ -8130,19 +6895,27 @@
         async function openActiveBook() {
           bookLibrary = bookLibrary || savedBookLibrary();
           const books = bookLibrary.books || [],
-            selected = books.find((book) => book.id === lastOpenedBookId());
+            selected = lastAvailableBook();
           if (selected || books.length === 1)
             return openBookById((selected || books[0]).id);
           showBookLibrary();
         }
-        function closeDailyRead() {
-          stopSpeech();
-          stopCamera();
+        function showHome() {
           setDailyMode("home");
           setStatus("dailyStatus", "Was möchtest du tun?");
         }
-        $("dailyRead").onclick = startScan;
+        function closeDailyRead() {
+          interfaceAnnouncement?.pause();
+          stopSpeech();
+          stopCamera();
+          showHome();
+        }
+        $("dailyRead").onclick = () => {
+          announceInterface("open-reading");
+          return startScan();
+        };
         $("dailyArchive").onclick = () => {
+          announceInterface("open-list");
           archiveManaged = false;
           archiveReadingScroll = 0;
           openArchiveList();
@@ -8189,7 +6962,10 @@
             openArchiveList();
           } else closeDailyRead();
         };
-        $("dailyMagnifier").onclick = startMagnifier;
+        $("dailyMagnifier").onclick = () => {
+          announceInterface("open-magnifier");
+          return startMagnifier();
+        };
         $("dailyAgain").onclick = () => {
           if (!speechActive) {
             const sentences = $("dailyOutput").querySelectorAll(".speech-sentence");
@@ -8205,65 +6981,6 @@
           if (sentence && !window.getSelection()?.toString()) speak(sentence);
         });
         $("dailyOutput").addEventListener("scroll", scheduleReadingPositionSave, { passive: true });
-        $("saveSpeech").onclick = () => {
-          const key = $("speechKey").value.trim(),
-            region = $("speechRegion").value.trim().toLowerCase();
-          if (!key || !/^[a-z0-9-]+$/.test(region))
-            return setStatus(
-              "speechStatus",
-              "Bitte Speech-Schlüssel und Azure-Region vollständig eingeben.",
-              "warning",
-            );
-          localStorage.setItem(speechKeyStorage, key);
-          localStorage.setItem(speechRegionStorage, region);
-          $("speechKey").value = "";
-          setStatus(
-            "speechStatus",
-            "Azure Speech ist gespeichert. Bitte jetzt eine Stimme testen.",
-            "success",
-          );
-        };
-        $("forgetSpeech").onclick = () => {
-          stopSpeech();
-          localStorage.removeItem(speechKeyStorage);
-          localStorage.removeItem(speechRegionStorage);
-          localStorage.removeItem(speechVoiceStorage);
-          $("speechKey").value = "";
-          setStatus(
-            "speechStatus",
-            "Azure Speech wurde von diesem iPad entfernt.",
-            "success",
-          );
-        };
-        document.querySelectorAll(".speech-voice").forEach((button) => {
-          button.onclick = async () => {
-            const voice = button.dataset.voice,
-              sample =
-                "Guten Tag. Dies ist eine Hörprobe. Der Text wird ruhig und mit deutlichen Pausen zwischen den Absätzen vorgelesen.\n\nWelche Stimme ist am angenehmsten und am besten verständlich?";
-            try {
-              setStatus(
-                "speechStatus",
-                "Die Stimme " + voice + " wird vorbereitet …",
-              );
-              await speakAzure(sample, voice, "speechStatus");
-              setStatus(
-                "speechStatus",
-                "Hörprobe mit " + voice + " beendet.",
-                "success",
-              );
-            } catch (error) {
-              setStatus(
-                "speechStatus",
-                "Hörprobe fehlgeschlagen: " + error.message,
-                "error",
-              );
-            }
-          };
-        });
-        $("speechTestStop").onclick = () => {
-          stopSpeech();
-          setStatus("speechStatus", "Hörprobe gestoppt.", "success");
-        };
         $("dailyDownloadRaw").onclick = () => {
           if (!lastAzureAnalysis) return;
           const blob = new Blob([JSON.stringify(lastAzureAnalysis, null, 2)], {
@@ -8276,18 +6993,25 @@
           link.click();
           setTimeout(() => URL.revokeObjectURL(url), 1000);
         };
-        $("dailyBook").onclick = () => openActiveBook().catch(showBookError);
+        $("dailyBook").onclick = () => {
+          announceInterface("open-book");
+          return openActiveBook().catch(showBookError);
+        };
         function openAdministration() {
           if (!localBookWriteBusy) bookLibrary = savedBookLibrary();
           for (const section of $("dailyAdminWorkspace").querySelectorAll(".admin-grid > details"))
             section.open = false;
           setDailyMode("admin");
           $("archiveKeepDays").value = archiveKeepDays();
+          $("pageAlignmentEnabled").checked = pageAlignmentEnabled();
           showArchiveKeepStatus("");
           $("bookHistoryStatus").hidden = true;
           updateAdminSettingsStatus();
           updateLocalBookStatus();
         }
+        $("pageAlignmentEnabled").onchange = ({ currentTarget }) => {
+          localStorage.setItem(pageAlignmentStorage, currentTarget.checked ? "on" : "off");
+        };
         $("adminReleaseInfo").closest("details").addEventListener("toggle", (event) => {
           if (event.currentTarget.open) showReleaseInfo();
         });
@@ -8319,7 +7043,6 @@
           try {
             stopSpeech();
             clearBookAudio();
-            await pendingArchiveSave;
             const archive = await scanArchiveDb(), books = await openLocalBookDatabase();
 
             const archiveReset = archive.transaction(["documents", "audio"], "readwrite"),
@@ -8602,44 +7325,57 @@
         };
         $("dailyAdminClose").onclick = () => {
           stopSpeech();
-          setDailyMode("home");
-          setStatus("dailyStatus", "Was möchtest du tun?");
+          showHome();
         };
         $("bookPlay").onclick = () => {
           const audio = $("bookAudio");
-          if (audio.paused)
+          if (audio.paused) {
+            interfaceAnnouncement?.pause();
             audio.play().catch((error) =>
               setStatus("bookStatus", "Abspielen fehlgeschlagen: " + error.message, "error"),
             );
-          else {
+          } else {
             audio.pause();
             saveBookPosition(true);
+            announceBook("pause");
           }
         };
         $("bookPrevious").onclick = () => {
-          if (currentChapterIndex > 0)
+          if (currentChapterIndex > 0) {
+            announceBook("previous");
             jumpToBookChapter(currentChapterIndex - 1);
+          }
         };
-        $("bookRestart").onclick = () =>
+        $("bookRestart").onclick = () => {
+          announceBook("restart");
           jumpToBookChapter(currentChapterIndex);
+        };
         $("bookNext").onclick = () => {
-          if (currentBook && currentChapterIndex < currentBook.chapters.length - 1)
+          if (currentBook && currentChapterIndex < currentBook.chapters.length - 1) {
+            announceBook("next");
             jumpToBookChapter(currentChapterIndex + 1);
+          }
         };
         $("bookBack30").onclick = () => {
-          if (bookMediaReady) loadBookSegment(null, { rewind: 30 });
+          if (bookMediaReady) {
+            announceBook("rewind");
+            loadBookSegment(null, { rewind: 30 });
+          }
         };
         $("bookSummary").onclick = openBookSummary;
         $("bookSearch").onclick = () => {
-          $("bookChapterQuery").value = "";
+          const query = $("bookChapterQuery");
+          query.value = "";
           showBookChapterSearch(true);
+          query.focus({ preventScroll: true });
+          announceBook("search");
           renderBookChapterResults();
           $("bookChapterResults").querySelector('[aria-current="true"]')
             ?.scrollIntoView({ block: "center" });
-          $("bookChapterSearchTitle").focus({ preventScroll: true });
         };
         $("bookChapterQuery").oninput = renderBookChapterResults;
         $("bookSearchClose").onclick = () => {
+          interfaceAnnouncement?.pause();
           showBookChapterSearch(false);
           $("bookSearch").focus({ preventScroll: true });
         };
@@ -8647,9 +7383,20 @@
           $("bookAudio").pause();
           saveBookPosition(true);
           showBookLibrary();
+          announceBook("select");
         };
-        $("bookLibraryBack").onclick = closeDailyRead;
+        $("bookLibraryBack").onclick = () => {
+          const selected = lastAvailableBook();
+          if (!selected) return closeDailyRead();
+          interfaceAnnouncement?.pause();
+          if (currentBook?.id === selected.id && bookMediaReady) {
+            setDailyMode("book");
+            return;
+          }
+          return openBookById(selected.id).catch(showBookError);
+        };
         $("bookClose").onclick = () => {
+          interfaceAnnouncement?.pause();
           $("bookAudio").pause();
           saveBookPosition(true);
           if (bookNavigation) {
@@ -8657,8 +7404,7 @@
             bookNavigation = null;
             clearBookAudio();
           }
-          setDailyMode("home");
-          setStatus("dailyStatus", "Was möchtest du tun?");
+          showHome();
         };
         $("bookAudio").ontimeupdate = () => saveBookPosition(false);
         $("bookAudio").onended = () => {
@@ -8673,6 +7419,7 @@
         };
         $("bookAudio").addEventListener("play", updateBookPlayControl);
         $("bookAudio").addEventListener("playing", () => {
+          interfaceAnnouncement?.pause();
           updateBookPlayControl();
           if (!speechActive && "mediaSession" in navigator)
             try {
@@ -8705,7 +7452,7 @@
             log("Hardware-Medientasten nicht verfügbar: " + error.message);
           }
         }
-        $("scanCapture").onclick = captureScanRegion;
+        $("scanCapture").onclick = captureScanPage;
         $("scanUndo").onclick = undoScanCapture;
         $("scanFinish").onclick = finishScan;
         $("scanCancel").onclick = closeScan;
@@ -8729,45 +7476,18 @@
           if (document.body.classList.contains("magnifier-open"))
             applyMagnifierPan();
         });
-        $("recognize").onclick = () => recognize();
-        $("speak").onclick = () => speak();
-        $("stopSpeak").onclick = stopSpeech;
-        $("textSize").oninput = (event) =>
-          ($("ocrOutput").style.fontSize = event.target.value + "px");
-        document
-          .querySelectorAll("[data-test] button")
-          .forEach(
-            (button) =>
-              (button.onclick = () =>
-                saveResult(
-                  button.parentElement.dataset.test,
-                  button.dataset.result,
-                )),
-          );
-        $("notes").value = localStorage.getItem(notesKey) || "";
-        $("notes").oninput = (event) =>
-          localStorage.setItem(notesKey, event.target.value);
-        $("copyResults").onclick = copyResults;
-        $("resetResults").onclick = () => {
-          localStorage.removeItem(resultKey);
-          localStorage.removeItem(notesKey);
-          $("notes").value = "";
-          renderResults();
-          log("Testergebnisse zurückgesetzt.");
-        };
         document.addEventListener("visibilitychange", () => {
           log("Sichtbarkeit geändert: " + document.visibilityState);
-          if (document.visibilityState === "visible") handleReturn();
-          else saveReadingPosition();
+          if (document.visibilityState === "hidden") saveReadingPosition();
         });
         window.addEventListener("pageshow", (event) => {
           log("Seite angezeigt; aus Zwischenspeicher: " + event.persisted);
-          handleReturn();
         });
         window.addEventListener("pagehide", (event) => {
           log("Seite verlassen; im Zwischenspeicher: " + event.persisted);
           saveBookPosition(true);
           saveReadingPosition();
+          interfaceAnnouncement?.pause();
           stopSpeech();
           stopCamera();
         });
@@ -8802,27 +7522,12 @@
           },
           true,
         );
-        $("shortcutName").value =
-          localStorage.getItem("sehen-shortcut-name") ||
-          $("shortcutName").value;
-        $("audibleId").value =
-          localStorage.getItem("sehen-audible-id") || defaultAudible;
         bookLibrary = savedBookLibrary();
         updateLocalBookStatus();
-        $("speechRegion").value = speechSettings().region;
         const savedTextSize = Number(localStorage.getItem(readingTextScaleStorage));
         if (readingTextScales.includes(savedTextSize)) readingTextSizeIndex = readingTextScales.indexOf(savedTextSize);
         changeReadingTextSize(0);
         updateAdminSettingsStatus();
-        if (speechSettings().key)
-          setStatus(
-            "speechStatus",
-            "Azure Speech ist eingerichtet. Gespeicherte Stimme: " +
-              speechSettings().voice,
-            "success",
-          );
-        showSaved();
-        renderResults();
         log(
           "Sehen geladen. Sicherer Kontext: " +
             isSecureContext +
@@ -8838,11 +7543,6 @@
             window.innerHeight,
         );
         if (!isSecureContext) {
-          setStatus(
-            "cameraStatus",
-            "Kamera benötigt HTTPS. Bitte die veröffentlichte Seite verwenden.",
-            "warning",
-          );
           setStatus(
             "dailyStatus",
             "Kamera benötigt eine sichere HTTPS-Verbindung.",
