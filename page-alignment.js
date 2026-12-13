@@ -7,8 +7,32 @@ function pageLuminance(data) {
   return luminance;
 }
 
+function pageColorContrast(data, luminance) {
+  const contrast = new Uint8Array(luminance.length);
+  const neutrality = new Uint8Array(luminance.length);
+  for (let pixel = 0; pixel < luminance.length; pixel++) {
+    const i = pixel * 4;
+    const red = data[i], green = data[i + 1], blue = data[i + 2];
+    const chroma = Math.max(red, green, blue) - Math.min(red, green, blue);
+    contrast[pixel] = Math.max(0, luminance[pixel] - chroma);
+    neutrality[pixel] = 255 - chroma;
+  }
+  return { contrast, neutrality };
+}
+
+function pagePixelCorners(corners, width, height) {
+  return corners.map(([x, y]) => [x * (width - 1), y * (height - 1)]);
+}
+
+function findColorPageOutline({ contrast, neutrality }, width, height) {
+  const corners = findPageOutline(contrast, width, height, [135, 100, 75, 58, 40]);
+  // Only accept this fallback if the paper is less coloured than its surround on all four sides.
+  return corners && hasFourPageEdges(pagePixelCorners(corners, width, height),
+    neutrality, width, height, contrast.length * 0.18, 10, 10) ? corners : null;
+}
+
 // Find a convex quadrilateral whose four sides separate the paper from its surround.
-function findPageOutline(luminance, width, height) {
+function findPageOutline(luminance, width, height, thresholds = [135, 100, 75, 55, 40]) {
   const minimumArea = luminance.length * 0.18;
   const margin = Math.max(3, Math.round(Math.min(width, height) * 0.035));
   const mask = closePageMaskGaps(luminance, width, height);
@@ -17,7 +41,7 @@ function findPageOutline(luminance, width, height) {
   let best = null, reflectionFallback = null;
 
   // The printed photos can be much darker than the blank paper.
-  for (const threshold of [135, 100, 75, 55, 40]) {
+  for (const threshold of thresholds) {
     seen.fill(0);
     let candidate = null, reflectionCandidate = null, ambiguousReflection = false;
     for (let start = 0; start < luminance.length; start++) {
@@ -187,7 +211,7 @@ function startPageAlignment(video, overlay, signal, { canScan, announceReady }) 
   const lossGraceMs = 1100;
   const maximumCornerMovement = 0.024;
   let stableOutline = null, stableSamples = 0, lastSupported = 0;
-  let movingOutline = null, ready = false, announced = false;
+  let movingOutline = null, ready = false, announced = false, usesColor = false;
 
   function clear() {
     overlay.style.visibility = "hidden";
@@ -196,6 +220,7 @@ function startPageAlignment(video, overlay, signal, { canScan, announceReady }) 
     stableSamples = 0;
     ready = false;
     announced = false;
+    usesColor = false;
   }
 
   function samePosition(corners, previous) {
@@ -228,16 +253,21 @@ function startPageAlignment(video, overlay, signal, { canScan, announceReady }) 
     if (sample.width !== width) sample.width = width;
     if (sample.height !== height) sample.height = height;
     context.drawImage(video, 0, 0, width, height);
-    const luminance = pageLuminance(context.getImageData(0, 0, width, height).data);
-    const corners = findPageOutline(luminance, width, height);
+    const { data } = context.getImageData(0, 0, width, height);
+    const luminance = pageLuminance(data);
+    const brightnessOutline = findPageOutline(luminance, width, height);
+    const color = !brightnessOutline || usesColor ? pageColorContrast(data, luminance) : null;
+    const corners = brightnessOutline || findColorPageOutline(color, width, height);
     const nearby = corners && stableOutline && samePosition(corners, stableOutline);
     // Track the last complete outline before and after confirmation. A new corner fit
     // can skip a frame or jump while the original four edges are still present.
-    const tracked = !nearby && stableOutline &&
-      hasFourPageEdges(stableOutline.map(([x, y]) => [x * (width - 1), y * (height - 1)]),
-        luminance, width, height, luminance.length * 0.18, 8, 12);
+    const trackedCorners = !nearby && stableOutline && pagePixelCorners(stableOutline, width, height);
+    const minimumArea = luminance.length * 0.18;
+    const tracked = trackedCorners && (hasFourPageEdges(trackedCorners, luminance, width, height, minimumArea, 8, 12) ||
+      (usesColor && hasFourPageEdges(trackedCorners, color.neutrality, width, height, minimumArea, 8, 10)));
     if (nearby || tracked) {
       stableSamples = Math.min(stableSamples + 1, requiredSamples);
+      if (nearby) usesColor = !brightnessOutline;
       if (nearby && ready) stableOutline = stableOutline.map(([x, y], i) =>
         [x + 0.25 * (corners[i][0] - x), y + 0.25 * (corners[i][1] - y)]);
       lastSupported = now;
@@ -245,6 +275,7 @@ function startPageAlignment(video, overlay, signal, { canScan, announceReady }) 
     } else if (corners && (!stableOutline || (movingOutline && samePosition(corners, movingOutline)))) {
       stableSamples = stableOutline ? 2 : 1;
       stableOutline = corners;
+      usesColor = !brightnessOutline;
       lastSupported = now;
       movingOutline = null;
     } else {

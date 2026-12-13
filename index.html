@@ -1419,7 +1419,7 @@
         </div>
       </section>
     </main>
-    <script src="page-alignment.js?v=3"></script>
+    <script src="page-alignment.js?v=4"></script>
     <script>
       (() => {
         "use strict";
@@ -5326,6 +5326,7 @@
             startSentence,
           );
           if (!plan.text) return;
+          interfaceAnnouncement?.pause();
           stopSpeech();
           lastSpeechFallback = null;
           const generation = speechGeneration;
@@ -5677,6 +5678,7 @@
           const session = scanSession;
           if (!session || !scanCaptures.length || scanRecognizing) return;
           scanRecognizing = true;
+          announceInterface("scan-processing");
           updateScanCaptureStatus();
           $("scanProgress").classList.remove("hidden");
           $("scanProgress").value = 0;
@@ -5710,7 +5712,6 @@
             document.body.classList.remove("scan-open");
             $("scan").classList.add("hidden");
             $("daily").classList.remove("hidden");
-            interfaceAnnouncement?.pause();
             showReadingResult({ text: combinedText, diagnostics, rawAnalysis, scan: archived });
             if (draft.temporary) {
               const warning = document.createElement("p");
@@ -5821,7 +5822,6 @@
           $("magnifierMinus").disabled = magnifierZoomIndex === 0;
           $("magnifierPlus").disabled =
             magnifierZoomIndex === magnifierZoomLevels.length - 1;
-          if (change) announceInterface(change > 0 ? "magnifier-larger" : "magnifier-smaller");
         }
         function updateMagnifierFilter(change = 0) {
           magnifierFilterIndex =
@@ -5887,7 +5887,7 @@
             magnifierFrozen = false;
             setPictogram("magnifierFreeze", "pause", "Bild anhalten");
             setStatus("magnifierStatus", "Livebild läuft weiter.", "success");
-            announceInterface("magnifier-live");
+            announceInterface("magnifier-resume");
           } else {
             $("magnifierVideo").pause();
             magnifierFrozen = true;
