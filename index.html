@@ -515,7 +515,7 @@
       .book-library-panel h2 { margin: 0 0 14px; }
       .admin-grid { display: grid; align-content: start; gap: 12px; }
       .admin-grid input, .admin-grid select { min-height: 52px; font-size: 1rem; }
-      #adminResetDialog {
+      .admin-dialog {
         width: min(36rem, calc(100% - 32px));
         max-height: calc(100% - 32px);
         padding: 20px;
@@ -523,8 +523,8 @@
         border-radius: 14px;
         color: #10253d;
       }
-      #adminResetDialog::backdrop { background: #10253d99; }
-      #adminResetDialog h2 { margin-top: 0; }
+      .admin-dialog::backdrop { background: #10253d99; }
+      .admin-dialog h2 { margin-top: 0; overflow-wrap: anywhere; }
       .admin-grid > details {
         margin: 0;
         padding: 0;
@@ -540,6 +540,17 @@
         font-size: 1.05rem;
       }
       .admin-section-content { padding: 0 16px 16px; }
+      #localBookList { display: grid; gap: 8px; margin-bottom: 8px; }
+      #localBookList:empty { display: none; }
+      .admin-book-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
+        gap: 8px;
+      }
+      .admin-book-row .status { margin: 0; overflow-wrap: anywhere; }
+      .admin-book-delete { width: 48px; min-height: 48px; padding: 0; }
+      .admin-book-delete .pictogram { width: 28px; height: 28px; }
       .admin-section-content label { display: block; margin-top: 12px; }
       .admin-section-content input { width: 100%; margin-top: 5px; }
       .admin-section-content .admin-option {
@@ -757,6 +768,25 @@
         html {
           scroll-behavior: smooth;
         }
+      }
+      #bookVideoSurface {
+        position: fixed;
+        inset: 0;
+        z-index: 150;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: #000;
+      }
+      #bookVideo {
+        width: 100%;
+        height: 100%;
+        max-height: none;
+        object-fit: contain;
+        background: #000;
+        pointer-events: none;
       }
       .scan-stage {
         position: relative;
@@ -1186,6 +1216,9 @@
             <button id="bookSearchClose" type="button" class="reading-close hidden" aria-label="Kapitelsuche schliessen" title="Kapitelsuche schliessen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg></button>
           </div>
           <audio id="bookAudio" preload="metadata"></audio>
+          <button id="bookVideoSurface" type="button" class="hidden" aria-label="Video pausieren und zum Hörbuch zurück">
+            <video id="bookVideo" playsinline preload="metadata" aria-hidden="true"></video>
+          </button>
         </div>
         <div id="dailyArchiveWorkspace" class="workflow daily-workflow hidden">
           <div class="workflow-main book-library-panel">
@@ -1285,11 +1318,11 @@
               <summary>Hörbücher</summary>
               <div class="admin-section-content">
                 <div id="localBookStatus" role="status"></div>
+                <div id="localBookList"></div>
                 <button id="localBookFolderImport" type="button" hidden>VOM STICK IMPORTIEREN</button>
                 <input id="localBookFolder" type="file" webkitdirectory multiple hidden />
                 <progress id="localBookProgress" class="scan-progress hidden" aria-label="Fortschritt des Hörbuchabgleichs"></progress>
                 <p id="localBookImportStatus" class="status" role="status" hidden></p>
-                <button id="localBookDelete" type="button" class="danger">HÖRBUCH VOM GERÄT LÖSCHEN</button>
                 <div id="bookHistory" class="hidden">
                   <h3 id="bookHistoryTitle">Frühere Hörpositionen</h3>
                   <label id="bookHistoryLabel" for="bookHistorySelect">Hörbuch</label>
@@ -1353,13 +1386,21 @@
         </div>
       </section>
     </main>
-    <dialog id="adminResetDialog" aria-labelledby="adminResetTitle" aria-describedby="adminResetDescription">
+    <dialog id="adminResetDialog" class="admin-dialog" aria-labelledby="adminResetTitle" aria-describedby="adminResetDescription">
       <h2 id="adminResetTitle">Alle lokalen Daten löschen?</h2>
       <p id="adminResetDescription">Sehen löscht das Lesearchiv mit Fotos, Text und Audio, lokal gespeicherte Hörbücher samt Hörpositionen, Einstellungen und gespeicherte Zugangsdaten in diesem Browser. Das Löschen lässt sich nicht rückgängig machen.</p>
       <p id="adminResetStatus" class="status" role="status" hidden></p>
       <div class="actions">
         <button id="adminResetCancel" type="button" autofocus>Abbrechen</button>
         <button id="adminResetConfirm" type="button" class="danger">Endgültig löschen</button>
+      </div>
+    </dialog>
+    <dialog id="localBookDeleteDialog" class="admin-dialog" aria-labelledby="localBookDeleteTitle" aria-describedby="localBookDeleteDescription">
+      <h2 id="localBookDeleteTitle"></h2>
+      <p id="localBookDeleteDescription">Die lokale Kopie wird entfernt. Die Hörposition bleibt gespeichert.</p>
+      <div class="actions">
+        <button id="localBookDeleteCancel" type="button" autofocus>Abbrechen</button>
+        <button id="localBookDeleteConfirm" type="button" class="danger">Löschen</button>
       </div>
     </dialog>
     <main id="scan" class="hidden">
@@ -2670,7 +2711,7 @@
           speechPaused = speechActive && Boolean(paused);
           updateSpeechButton();
           if ("mediaSession" in navigator) {
-            const bookAudio = $("bookAudio");
+            const bookAudio = bookMedia();
             try {
               navigator.mediaSession.playbackState = speechActive
                 ? speechPaused
@@ -5539,7 +5580,7 @@
           });
         }
         function announceBook(action) {
-          const audio = $("bookAudio");
+          const audio = bookMedia();
           if (audio.paused || audio.ended) announceInterface("book-" + action);
         }
         function captureScanPage() {
@@ -5980,7 +6021,7 @@
             }).map((book) => [book.id, book]));
           for (const book of Object.values(readJSON(usbBookLibraryStorage, {})))
             books.set(book.id, book);
-          return { activeBook: legacy.activeBook, books: Array.from(books.values()) };
+          return { books: Array.from(books.values()) };
         }
         function localBookInfo() {
           return readJSON(localBookStorage, {});
@@ -5995,13 +6036,6 @@
           if (legacy && available && (legacy === selected || localStorage.getItem(bookProgressKey({ id: legacy }))))
             return legacy;
           return selected;
-        }
-        function activeLibraryBook() {
-          bookLibrary = bookLibrary || savedBookLibrary();
-          const books = bookLibrary.books || [];
-          return books.find((book) => book.id === lastOpenedBookId()) ||
-            books.find((book) => book.id === bookLibrary.activeBook) ||
-            books[0] || null;
         }
         function bookFilesForCache(book) {
           return Array.from(new Set([
@@ -6086,7 +6120,7 @@
           keys.forEach((key) => store.delete(key));
           await transactionFinished(transaction);
         }
-        const usbBookMediaPath = /^[a-z0-9][a-z0-9-]{0,63}\/[a-z0-9][a-z0-9-]{0,63}\.(?:m4a|m4b|mp3|jpg|jpeg|png|webp)$/i,
+        const usbBookMediaPath = /^[a-z0-9][a-z0-9-]{0,63}\/[a-z0-9][a-z0-9-]{0,63}\.(?:m4a|m4b|mp3|mp4|jpg|jpeg|png|webp)$/i,
           usbBookPartLimit = 64 * 1024 ** 2;
         function usbBookManifest(text) {
           let metadata;
@@ -6100,8 +6134,10 @@
               !Array.isArray(book.chapters) || !book.chapters.length || book.chapters.length > 10000 ||
               (book.cover != null && !validPath(book.cover, /\.(?:jpg|jpeg|png|webp)$/i)) || book.chapters.some((chapter) =>
                 !Array.isArray(chapter?.files) || !chapter.files.length ||
-                chapter.files.some((path) => !validPath(path, /\.(?:m4a|m4b|mp3)$/i))))
+                chapter.files.some((path) => !validPath(path, /\.(?:m4a|m4b|mp3|mp4)$/i))))
             throw new Error("Die Kapitelbeschreibung ist ungültig.");
+          const fileTypes = new Set(book.chapters.flatMap(({ files }) => files.map(isBookVideoPath)));
+          if (fileTypes.size !== 1) throw new Error("Ein Hörbuch muss durchgehend Audio oder Video verwenden.");
           const normalizedBook = {
             id: book.id, title: book.title, author: typeof book.author === "string" ? book.author : "",
             cover: book.cover || null, chapters: book.chapters.map(({ title, files }) => ({
@@ -6139,7 +6175,7 @@
           const entries = await readStoredZip(file, {
             minCount: 2, maxCount: 252, label: "Hörbuchpaket",
             read: readUsbBookBytes,
-            validName: /^(?:hoerbuch\.json|teil\.json|[a-z0-9][a-z0-9-]{0,63}\/[a-z0-9][a-z0-9-]{0,63}\.(?:m4a|m4b|mp3|jpg|jpeg|png|webp))$/i,
+            validName: /^(?:hoerbuch\.json|teil\.json|[a-z0-9][a-z0-9-]{0,63}\/[a-z0-9][a-z0-9-]{0,63}\.(?:m4a|m4b|mp3|mp4|jpg|jpeg|png|webp))$/i,
           });
           const readMetadata = async (name, limit) => {
             const entry = entries.get(name);
@@ -6205,7 +6241,7 @@
             if (existing?.blob?.size === entry.blob.size && (existing.eTag === receipt ||
                 archiveCrc32(new Uint8Array(await existing.blob.arrayBuffer())) === crc)) continue;
             const extension = path.split(".").pop().toLowerCase(),
-              type = extension === "mp3" ? "audio/mpeg" : /^(m4a|m4b)$/.test(extension) ? "audio/mp4" :
+              type = extension === "mp4" ? "video/mp4" : extension === "mp3" ? "audio/mpeg" : /^(m4a|m4b)$/.test(extension) ? "audio/mp4" :
                 "image/" + (extension === "jpg" ? "jpeg" : extension),
               blob = new Blob([await verifiedZipBytes(entry, readUsbBookBytes)], { type });
             await storeLocalBookFile(book, path, blob, receipt);
@@ -6339,29 +6375,37 @@
         }
         let localBookStatusRevision = 0;
         function updateLocalBookStatus(message = "", kind = "") {
-          const revision = ++localBookStatusRevision, book = activeLibraryBook(),
-            books = bookLibrary.books || [], cache = localBookInfo(), output = $("localBookStatus"),
-            remove = $("localBookDelete"),
-            appendStatus = (text, state) => {
-              const line = document.createElement("p");
-              line.className = "status" + (state ? " " + state : "");
-              line.textContent = text;
-              output.append(line);
-              return line;
-            };
-          output.replaceChildren();
-          remove.disabled = localBookWriteBusy || !book || !cache[book.id];
-          if (book) remove.setAttribute("aria-label", (book.title || book.name || "Hörbuch") + " vom Gerät löschen");
+          const revision = ++localBookStatusRevision,
+            books = (bookLibrary ||= savedBookLibrary()).books || [],
+            cache = localBookInfo(), status = $("localBookStatus"), list = $("localBookList");
+          status.replaceChildren();
+          list.replaceChildren();
           $("localBookFolderImport").disabled = localBookWriteBusy;
           updateBookHistory();
-          if (message) appendStatus(message, kind);
-          if (!books.length && !message) appendStatus("Noch kein Hörbuch auf diesem Gerät.", "warning");
+          if (message || !books.length) {
+            const line = document.createElement("p");
+            line.className = "status " + (message ? kind : "warning");
+            line.textContent = message || "Noch kein Hörbuch auf diesem Gerät.";
+            status.append(line);
+          }
           for (const item of books) {
-            const info = cache[item.id],
-              title = (item.title || item.name || "Hörbuch") + (books.length > 1 && item.id === book?.id ? " · ausgewählt" : ""),
-              line = appendStatus(title + " · " + (localBookWriteBusy && info
-                ? localBookSummary(info.done, info.total, info.size)
-                : "Lokaler Speicher wird geprüft …"), "");
+            const info = cache[item.id], title = item.title || item.name || "Hörbuch",
+              row = document.createElement("div"), line = document.createElement("p"),
+              remove = document.createElement("button");
+            row.className = "admin-book-row";
+            line.className = "status";
+            line.textContent = title + " · " + (localBookWriteBusy && info
+              ? localBookSummary(info.done, info.total, info.size)
+              : "Lokaler Speicher wird geprüft …");
+            remove.type = "button";
+            remove.className = "admin-book-delete danger";
+            remove.setAttribute("aria-label", title + " vom Gerät löschen");
+            remove.title = title + " vom Gerät löschen";
+            remove.innerHTML = '<svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-trash"></use></svg>';
+            remove.disabled = localBookWriteBusy;
+            remove.onclick = () => confirmLocalBookDeletion(item, title);
+            row.append(line, remove);
+            list.append(row);
             if (localBookWriteBusy) continue;
             localBookKeys(item).then((keys) => {
               if (revision !== localBookStatusRevision) return;
@@ -6408,13 +6452,21 @@
           if (cached?.blob?.size) return URL.createObjectURL(cached.blob);
           throw new Error("Diese Datei fehlt. Importiere die fehlenden Teile vom Stick.");
         }
-        async function removeActiveLocalBook() {
+        function confirmLocalBookDeletion(book, title) {
           if (localBookWriteBusy) return;
-          const book = activeLibraryBook();
-          if (!book) return;
+          const dialog = $("localBookDeleteDialog");
+          $("localBookDeleteTitle").textContent = "«" + title + "» von diesem Gerät löschen?";
+          $("localBookDeleteConfirm").onclick = () => {
+            dialog.close();
+            return removeLocalBook(book, title);
+          };
+          dialog.showModal();
+        }
+        async function removeLocalBook(book, title) {
+          if (localBookWriteBusy) return;
           localBookWriteBusy = true;
-          updateLocalBookStatus("Lokale Kopie wird gelöscht …");
-          let failure = "";
+          updateLocalBookStatus("«" + title + "» wird gelöscht …");
+          let message = "«" + title + "» wurde von diesem Gerät gelöscht.", kind = "success";
           try {
             await deleteLocalBookFiles(book);
             const info = localBookInfo();
@@ -6427,12 +6479,12 @@
             }
             bookLibrary = savedBookLibrary();
             renderBookLibrary();
-            updateLocalBookStatus("Lokale Kopie wurde gelöscht.", "success");
           } catch (error) {
-            failure = "Löschen fehlgeschlagen: " + error.message;
+            message = "«" + title + "» konnte nicht gelöscht werden. " + error.message;
+            kind = "error";
           } finally {
             localBookWriteBusy = false;
-            updateLocalBookStatus(failure, failure ? "error" : "");
+            updateLocalBookStatus(message, kind);
           }
         }
         function renderBookLibrary() {
@@ -6465,7 +6517,7 @@
         function openBookSummary() {
           const book = currentBook, summary = book?.summary;
           if (!summary?.text || bookNavigation) return;
-          $("bookAudio").pause();
+          bookMedia().pause();
           saveBookPosition(true);
           stopSpeech();
           const position = readJSON(bookSummaryPositionKey(book.id), null),
@@ -6505,7 +6557,7 @@
           }, ...prior.filter((entry) => !sameBookPosition(entry, position))].slice(0, 3);
         }
         function saveBookPosition(force = false, jumpedFrom = null) {
-          const audio = $("bookAudio");
+          const audio = bookMedia();
           if (!currentBook || !bookMediaReady || bookNavigation || !Number.isFinite(audio.currentTime))
             return;
           const now = Date.now();
@@ -6669,16 +6721,25 @@
           results.replaceChildren(rows);
           results.scrollTop = 0;
         }
+        function isBookVideoPath(path) {
+          return /\.mp4$/i.test(path);
+        }
+        function bookMedia() {
+          const source = currentBook?.chapters?.[0];
+          return $(source && isBookVideoPath(chapterFiles(source)[0]) ? "bookVideo" : "bookAudio");
+        }
         function updateBookPlayControl() {
-          const audio = $("bookAudio"),
+          const audio = bookMedia(),
             playing = bookMediaReady && !audio.paused && !audio.ended;
+          $("bookVideoSurface").classList.toggle("hidden", audio.id !== "bookVideo" || !playing);
           $("bookPlay").disabled = Boolean(bookNavigation) || !bookMediaReady;
           setPictogram("bookPlay", playing ? "pause" : "play", playing ? "Pausieren" : "Abspielen");
         }
         function clearBookAudio() {
-          const audio = $("bookAudio");
+          const audio = bookMedia();
           bookMediaReady = false;
           audio.pause();
+          $("bookVideoSurface").classList.add("hidden");
           audio.removeAttribute("src");
           audio.load();
           if (bookAudioObjectUrl) URL.revokeObjectURL(bookAudioObjectUrl);
@@ -6722,7 +6783,7 @@
           while (position && !signal.aborted) {
             const path = chapterFiles(book.chapters[position.chapterIndex])[position.fileIndex],
               url = await localBookFileUrl(book, path),
-              probe = new Audio();
+              probe = isBookVideoPath(path) ? document.createElement("video") : new Audio();
             probe.preload = "metadata";
             let useMedia = false;
             try {
@@ -6749,7 +6810,7 @@
         }
         async function loadBookSegment(target, { autoplay, rewind = 0, rememberJump = false, opening = false } = {}) {
           if (!currentBook || bookNavigation) return;
-          const audio = $("bookAudio"), book = currentBook,
+          const audio = bookMedia(), book = currentBook,
             before = {
               chapterIndex: currentChapterIndex, fileIndex: currentBookFileIndex,
               time: audio.currentTime, src: audio.getAttribute("src"), playing: !audio.paused && !audio.ended,
@@ -7305,7 +7366,7 @@
         }
         $("adminVoiceSample").onclick = playAdminVoiceSample;
         updateAdminSettingsStatus();
-        $("localBookDelete").onclick = removeActiveLocalBook;
+        $("localBookDeleteCancel").onclick = () => $("localBookDeleteDialog").close();
         $("localBookFolderImport").hidden = !("webkitdirectory" in $("localBookFolder"));
         if ($("localBookFolderImport").hidden) {
           $("localBookImportStatus").hidden = false;
@@ -7328,7 +7389,7 @@
           showHome();
         };
         $("bookPlay").onclick = () => {
-          const audio = $("bookAudio");
+          const audio = bookMedia();
           if (audio.paused) {
             interfaceAnnouncement?.pause();
             audio.play().catch((error) =>
@@ -7380,7 +7441,7 @@
           $("bookSearch").focus({ preventScroll: true });
         };
         $("bookLibrary").onclick = () => {
-          $("bookAudio").pause();
+          bookMedia().pause();
           saveBookPosition(true);
           showBookLibrary();
           announceBook("select");
@@ -7397,7 +7458,7 @@
         };
         $("bookClose").onclick = () => {
           interfaceAnnouncement?.pause();
-          $("bookAudio").pause();
+          bookMedia().pause();
           saveBookPosition(true);
           if (bookNavigation) {
             bookNavigation.abort();
@@ -7406,43 +7467,60 @@
           }
           showHome();
         };
-        $("bookAudio").ontimeupdate = () => saveBookPosition(false);
-        $("bookAudio").onended = () => {
+        $("bookVideoSurface").onclick = () => {
+          $("bookVideo").pause();
+          saveBookPosition(true);
           updateBookPlayControl();
-          if (!currentBook || bookNavigation || $("dailyBookWorkspace").classList.contains("hidden")) return;
-          const files = chapterFiles(currentChapter());
-          if (currentBookFileIndex < files.length - 1)
-            loadBookSegment({ chapterIndex: currentChapterIndex, fileIndex: currentBookFileIndex + 1 }, { autoplay: true });
-          else if (currentChapterIndex < currentBook.chapters.length - 1)
-            loadBookSegment({ chapterIndex: currentChapterIndex + 1, fileIndex: 0 }, { autoplay: true });
-          else setStatus("bookStatus", "Hörbuch beendet.", "success");
+          $("bookPlay").focus({ preventScroll: true });
         };
-        $("bookAudio").addEventListener("play", updateBookPlayControl);
-        $("bookAudio").addEventListener("playing", () => {
-          interfaceAnnouncement?.pause();
-          updateBookPlayControl();
-          if (!speechActive && "mediaSession" in navigator)
-            try {
-              navigator.mediaSession.playbackState = "playing";
-            } catch {}
-        });
-        $("bookAudio").addEventListener("pause", () => {
-          updateBookPlayControl();
-          if (!speechActive && "mediaSession" in navigator)
-            try {
-              navigator.mediaSession.playbackState = "paused";
-            } catch {}
-        });
+        for (const audio of [$("bookAudio"), $("bookVideo")]) {
+          audio.ontimeupdate = () => {
+            if (audio === bookMedia()) saveBookPosition(false);
+          };
+          audio.onended = () => {
+            if (audio !== bookMedia()) return;
+            updateBookPlayControl();
+            if (!currentBook || bookNavigation || $("dailyBookWorkspace").classList.contains("hidden")) return;
+            const files = chapterFiles(currentChapter());
+            if (currentBookFileIndex < files.length - 1)
+              loadBookSegment({ chapterIndex: currentChapterIndex, fileIndex: currentBookFileIndex + 1 }, { autoplay: true });
+            else if (currentChapterIndex < currentBook.chapters.length - 1)
+              loadBookSegment({ chapterIndex: currentChapterIndex + 1, fileIndex: 0 }, { autoplay: true });
+            else setStatus("bookStatus", "Hörbuch beendet.", "success");
+          };
+          audio.addEventListener("play", () => {
+            if (audio === bookMedia()) updateBookPlayControl();
+          });
+          audio.addEventListener("playing", () => {
+            if (audio !== bookMedia()) return;
+            interfaceAnnouncement?.pause();
+            updateBookPlayControl();
+            if (audio.id === "bookVideo" && document.activeElement === $("bookPlay"))
+              $("bookVideoSurface").focus({ preventScroll: true });
+            if (!speechActive && "mediaSession" in navigator)
+              try {
+                navigator.mediaSession.playbackState = "playing";
+              } catch {}
+          });
+          audio.addEventListener("pause", () => {
+            if (audio !== bookMedia()) return;
+            updateBookPlayControl();
+            if (!speechActive && "mediaSession" in navigator)
+              try {
+                navigator.mediaSession.playbackState = "paused";
+              } catch {}
+          });
+        }
         if ("mediaSession" in navigator) {
           try {
             navigator.mediaSession.setActionHandler("pause", () => {
               if (speechActive) pauseSpeech();
-              else $("bookAudio").pause();
+              else bookMedia().pause();
             });
             navigator.mediaSession.setActionHandler("play", () => {
               if (speechActive) resumeSpeech();
               else if (!bookNavigation && bookMediaReady && !$("dailyBookWorkspace").classList.contains("hidden"))
-                $("bookAudio")
+                bookMedia()
                   .play()
                   .catch((error) =>
                     log("Hörbuch fortsetzen fehlgeschlagen: " + error.message),
