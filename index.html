@@ -351,7 +351,8 @@
         color: #fff;
         background: #111;
       }
-      #dailyArchiveWorkspace .book-library-panel {
+      #dailyArchiveWorkspace .book-library-panel,
+      #dailyBookLibraryWorkspace .book-library-panel {
         height: auto;
         overflow-y: scroll;
         overscroll-behavior-y: contain;
@@ -427,7 +428,6 @@
         background: #fff;
         border: 4px solid #784200;
         border-radius: 16px;
-        overflow-y: auto;
       }
       .book-player img {
         width: 100%;
@@ -869,6 +869,11 @@
         min-height: 0;
         position: relative;
         overflow: hidden;
+      }
+      .workflow-main.book-player {
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        touch-action: pan-y;
       }
       .structure-diagnostics {
         margin: 0;
