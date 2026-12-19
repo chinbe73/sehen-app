@@ -206,7 +206,7 @@ function startPageAlignment(video, overlay, signal, { canScan, announceReady }) 
   const context = sample.getContext("2d", { willReadFrequently: true });
   if (!context || signal.aborted) return;
   const strokes = overlay.querySelectorAll("polygon");
-  const spacingMs = 260;
+  const spacingMs = 180;
   const requiredSamples = 4;
   const lossGraceMs = 1100;
   const maximumCornerMovement = 0.024;
@@ -294,7 +294,7 @@ function startPageAlignment(video, overlay, signal, { canScan, announceReady }) 
     signal.removeEventListener("abort", stop);
     clear();
   }
-  const timer = window.setInterval(() => {
+  function tick() {
     if (!video.srcObject) return stop();
     try {
       update();
@@ -302,7 +302,9 @@ function startPageAlignment(video, overlay, signal, { canScan, announceReady }) 
       stop();
       console.warn("Ausrichtungshilfe beendet:", error);
     }
-  }, spacingMs);
+  }
+  const timer = window.setInterval(tick, spacingMs);
   document.addEventListener("visibilitychange", clear);
   signal.addEventListener("abort", stop, { once: true });
+  tick();
 }

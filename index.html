@@ -282,6 +282,16 @@
         aspect-ratio: 1;
         flex: none;
       }
+      .home-tile .home-tile-text {
+        display: none;
+        flex: none;
+        font-size: var(--home-text-size, clamp(1.25rem, min(7vw, 10dvh), 5.5rem));
+        font-weight: 900;
+        line-height: 1.1;
+        white-space: nowrap;
+      }
+      .daily-actions.show-text .home-tile .pictogram { display: none; }
+      .daily-actions.show-text .home-tile-text { display: block; }
       .pictogram-defs {
         position: absolute;
         width: 0;
@@ -350,6 +360,24 @@
       .archive-entry-actions button[aria-pressed="true"] {
         color: #fff;
         background: #111;
+      }
+      .archive-quick-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px;
+        align-items: stretch;
+      }
+      .archive-quick-row .archive-entry-actions {
+        flex-wrap: nowrap;
+        align-items: stretch;
+      }
+      .archive-quick-row .archive-entry-actions button {
+        width: var(--iphone-rail-size, 60px);
+      }
+      .archive-quick-row .archive-entry-actions .pictogram {
+        width: 70%;
+        height: auto;
+        aspect-ratio: 1;
       }
       #dailyArchiveWorkspace .book-library-panel,
       #dailyBookLibraryWorkspace .book-library-panel {
@@ -472,7 +500,36 @@
       }
       .book-heading {
         margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
       }
+      .book-heading > div { flex: 1; min-width: 0; }
+      #bookSpeed {
+        min-width: clamp(64px, 9vw, 108px);
+        min-height: clamp(52px, 9dvh, 72px);
+        padding: 6px 10px;
+        font-size: clamp(1.3rem, 3vw, 2rem);
+        font-weight: 850;
+        white-space: nowrap;
+        border-color: #172133;
+      }
+      #bookSpeedDialog { border-color: #172133; }
+      .book-speed-choices {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .book-speed-choices button {
+        min-height: 64px;
+        padding: 8px;
+        font-size: clamp(1.2rem, 3vw, 1.8rem);
+      }
+      .book-speed-choices button[aria-pressed="true"] {
+        background: #ffe04a;
+        border-color: #172133;
+      }
+      #bookSpeedCancel { margin-top: 12px; }
       #bookStatus {
         margin: 8px 0 0;
       }
@@ -963,11 +1020,12 @@
       }
       #dailySpeechError { grid-column: 1; grid-row: 2; margin: 0; }
       #dailyResultWorkspace > .reading-rail { grid-column: 2; grid-row: 1 / -1; }
-      #scanWorkspace {
+      #scanWorkspace:not(.alternative-controls) {
         --scan-count-height: clamp(30px, 5dvh, 40px);
         --reading-rail-width: min(var(--reading-rail-ideal), max(44px, calc((var(--reading-rail-height) - var(--scan-count-height) - 4 * var(--reading-rail-gap)) / 4)));
       }
-      #dailyBookWorkspace.has-book-library {
+      #dailyBookWorkspace.has-book-library,
+      #dailyResultWorkspace.alternative-controls {
         --reading-rail-width: min(var(--reading-rail-ideal), max(44px, calc((var(--reading-rail-height) - 4 * var(--reading-rail-gap)) / 5)));
       }
       .reading-rail {
@@ -1000,16 +1058,25 @@
       .reading-rail .capture {
         background: #ffe04a;
       }
-      .reading-rail .reading-play {
+      .reading-rail .reading-play,
+      .alternative-controls #scanFinish {
         background: #43e776;
         color: #101d14;
       }
       #bookSearch { padding: 0; }
+      #readingSpeed {
+        padding: 2px;
+        font-size: calc(var(--control-size) * 0.32);
+        font-weight: 850;
+        white-space: nowrap;
+      }
       #bookBack30 { padding: 2px; }
       #bookSearch .pictogram, #bookBack30 .pictogram {
         width: 100%;
         height: 100%;
       }
+      .alternative-controls #bookLibrary { padding: 2px; }
+      .alternative-controls #bookLibrary .pictogram { width: 100%; height: 100%; }
       .reading-rail .reading-close {
         margin-top: auto;
         color: #c21923;
@@ -1044,14 +1111,67 @@
         font-weight: 850;
         font-variant-numeric: tabular-nums;
       }
+      .alternative-controls .scan-count {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 1;
+        gap: 4px;
+        min-width: var(--scan-delete-height);
+        height: var(--scan-delete-height);
+        padding: 0 calc(var(--scan-delete-height) * 0.1);
+        color: #ffe04a;
+        background: #111;
+        border: 3px solid rgba(255, 224, 74, 0.7);
+        border-radius: 12px;
+        font-size: calc(var(--scan-delete-height) * 0.42);
+        pointer-events: none;
+      }
       .scan-count .pictogram {
         width: clamp(22px, 3vw, 32px);
         height: clamp(22px, 3vw, 32px);
+      }
+      .alternative-controls .scan-count .pictogram {
+        width: calc(var(--scan-delete-height) * 0.32);
+        height: calc(var(--scan-delete-height) * 0.32);
+      }
+      #scanCaptureView { --scan-delete-height: var(--iphone-rail-size, var(--reading-rail-width)); }
+      #scanUndoText { display: none; }
+      .alternative-controls #scanUndoText { display: inline; }
+      .alternative-controls #scanUndo .pictogram { display: none; }
+      #scanFinishText { display: none; }
+      .alternative-controls #scanFinish .pictogram { display: none; }
+      .alternative-controls #scanFinishText {
+        display: inline;
+        font-size: calc(var(--control-size) * 0.46);
+        font-weight: 900;
+        line-height: 1;
+      }
+      .alternative-controls #scanUndo {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        z-index: 1;
+        height: var(--scan-delete-height);
+        min-height: 0;
+        min-width: var(--scan-delete-height);
+        padding: 0 calc(var(--scan-delete-height) * 0.12);
+        font-size: calc(var(--scan-delete-height) * 0.32);
+        font-weight: 850;
+        color: #98251f;
+        border: 3px solid #c21923;
+        background: #fff;
       }
       #scanProgress, #scanStatus.error, #scanStatus.warning {
         position: absolute;
         inset: auto 10px 10px;
         width: calc(100% - 20px);
+        z-index: 2;
+      }
+      .alternative-controls #scanProgress,
+      .alternative-controls #scanStatus.error,
+      .alternative-controls #scanStatus.warning {
+        bottom: calc(var(--scan-delete-height) + 20px);
       }
       #scanStatus:not(.error):not(.warning) {
         position: absolute;
@@ -1105,6 +1225,9 @@
         </symbol>
         <symbol id="icon-close" viewBox="0 0 64 64">
           <path d="m16 16 32 32m0-32L16 48" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
+        </symbol>
+        <symbol id="icon-back" viewBox="0 0 64 64">
+          <path d="M55 32H9m20-20L9 32l20 20" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
         </symbol>
         <symbol id="icon-undo" viewBox="0 0 64 64">
           <path d="M10 15v19h19M11 33l10-10a18 18 0 1 1 13 31" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1164,10 +1287,10 @@
           Was möchtest du tun?
         </p>
         <div id="dailyHome" class="daily-actions">
-          <button id="dailyRead" class="home-tile read" aria-label="Lesen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-read"></use></svg></button>
-          <button id="dailyArchive" class="home-tile archive" aria-label="Liste der bisherigen Scans"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-list"></use></svg></button>
-          <button id="dailyMagnifier" class="home-tile magnify" aria-label="Lupe"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-loupe"></use></svg></button>
-          <button id="dailyBook" class="home-tile book" aria-label="Hörbuch"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-headphones"></use></svg></button>
+          <button id="dailyRead" class="home-tile read" aria-label="Vorlesen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-read"></use></svg><span class="home-tile-text" aria-hidden="true">Vorlesen</span></button>
+          <button id="dailyArchive" class="home-tile archive" aria-label="Texte"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-list"></use></svg><span class="home-tile-text" aria-hidden="true">Texte</span></button>
+          <button id="dailyMagnifier" class="home-tile magnify" aria-label="Lupe"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-loupe"></use></svg><span class="home-tile-text" aria-hidden="true">Lupe</span></button>
+          <button id="dailyBook" class="home-tile book" aria-label="Hörbuch"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-headphones"></use></svg><span class="home-tile-text" aria-hidden="true">Hörbuch</span></button>
           <details id="homeAdmin" class="home-admin">
             <summary aria-label="Verwaltung"></summary>
             <button id="openAdmin" type="button">Verwaltung öffnen</button>
@@ -1187,6 +1310,7 @@
             <button id="dailyAgain" class="reading-play" aria-label="Vorlesen" disabled><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-play"></use></svg></button>
             <button id="dailyTextLarger" type="button" aria-label="Text vergrössern"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-text-larger"></use></svg></button>
             <button id="dailyTextSmaller" type="button" aria-label="Text verkleinern"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-text-smaller"></use></svg></button>
+            <button id="readingSpeed" type="button" class="hidden" aria-label="Vorlesegeschwindigkeit 1×">1×</button>
             <button id="dailyResultClose" class="reading-close" aria-label="Schliessen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg></button>
           </div>
         </div>
@@ -1195,8 +1319,11 @@
             <img id="bookCover" alt="" />
             <div>
               <div class="book-heading">
-                <h2 id="bookTitle">Kein Hörbuch ausgewählt</h2>
-                <p id="bookAuthor"></p>
+                <div>
+                  <h2 id="bookTitle">Kein Hörbuch ausgewählt</h2>
+                  <p id="bookAuthor"></p>
+                </div>
+                <button id="bookSpeed" type="button" class="hidden" aria-label="Wiedergabegeschwindigkeit 1×">1×</button>
               </div>
               <div class="book-chapters">
                 <button id="bookPrevious" type="button"></button>
@@ -1378,8 +1505,16 @@
               </div>
             </details>
             <details>
-              <summary>Daten zurücksetzen</summary>
+              <summary>Allgemein</summary>
               <div class="admin-section-content">
+                <label class="admin-option">
+                  <input id="homeTextLabels" type="checkbox" />
+                  Texte statt Symbole auf der Startseite
+                </label>
+                <label class="admin-option">
+                  <input id="alternativeControlSymbols" type="checkbox" />
+                  Alternative Symbole und Kamerabedienung
+                </label>
                 <button id="adminResetOpen" type="button" class="danger">Alle lokalen Daten löschen</button>
               </div>
             </details>
@@ -1399,6 +1534,15 @@
         <button id="adminResetCancel" type="button" autofocus>Abbrechen</button>
         <button id="adminResetConfirm" type="button" class="danger">Endgültig löschen</button>
       </div>
+    </dialog>
+    <dialog id="bookSpeedDialog" class="admin-dialog" aria-labelledby="bookSpeedTitle">
+      <h2 id="bookSpeedTitle">Wiedergabegeschwindigkeit</h2>
+      <div class="book-speed-choices">
+        <button type="button" data-speed="0.8">0,8×</button>
+        <button type="button" data-speed="0.9">0,9×</button>
+        <button type="button" data-speed="1">1×</button>
+      </div>
+      <button id="bookSpeedCancel" type="button">Schliessen</button>
     </dialog>
     <dialog id="localBookDeleteDialog" class="admin-dialog" aria-labelledby="localBookDeleteTitle" aria-describedby="localBookDeleteDescription">
       <h2 id="localBookDeleteTitle"></h2>
@@ -1429,9 +1573,9 @@
           </div>
           <div class="reading-rail">
             <button id="scanCapture" class="capture" aria-label="Seite aufnehmen" disabled><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-camera"></use></svg></button>
-            <button id="scanFinish" aria-label="Text anzeigen" disabled><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-check"></use></svg></button>
+            <button id="scanFinish" aria-label="Text anzeigen" disabled><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-check"></use></svg><span id="scanFinishText" aria-hidden="true">OK</span></button>
             <div class="scan-count" aria-hidden="true"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-pages"></use></svg><span id="scanCount">0</span></div>
-            <button id="scanUndo" type="button" aria-label="Letzte Aufnahme rückgängig machen" title="Letzte Aufnahme rückgängig machen" disabled><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-undo"></use></svg></button>
+            <button id="scanUndo" type="button" aria-label="Letzte Aufnahme löschen" title="Letzte Aufnahme löschen" disabled><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-undo"></use></svg><span id="scanUndoText" aria-hidden="true">Löschen</span></button>
             <button id="scanCancel" class="reading-close" aria-label="Schliessen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg></button>
           </div>
         </div>
@@ -1465,7 +1609,7 @@
         </div>
       </section>
     </main>
-    <script src="page-alignment.js?v=4"></script>
+    <script src="page-alignment.js?v=5"></script>
     <script>
       (() => {
         "use strict";
@@ -1499,9 +1643,7 @@
           magnifierFrozen = false,
           magnifierPanX = 0,
           magnifierPanY = 0,
-          magnifierPointerId = null,
-          magnifierDragOffsetX = 0,
-          magnifierDragOffsetY = 0,
+          magnifierGesture = null,
           magnifierFilterIndex = 0,
           scanCaptures = [],
           scanDraft = null,
@@ -3115,6 +3257,7 @@
           if (cloudAudioUrl) URL.revokeObjectURL(cloudAudioUrl);
           cloudAudioUrl = URL.createObjectURL(blob);
           const audio = cloudAudio = new Audio(cloudAudioUrl);
+          setMediaPlaybackSpeed(audio, readingPlaybackSpeed());
           audio.addEventListener("pause", () => {
             if (
               generation === speechGeneration &&
@@ -3278,6 +3421,7 @@
           cloudSpeechPlayer = player;
           cloudSpeechSynthesizer = synthesizer;
           const internalAudio = player.internalAudio;
+          setMediaPlaybackSpeed(internalAudio, readingPlaybackSpeed());
           internalAudio?.addEventListener("pause", () => {
             if (
               generation === speechGeneration &&
@@ -3287,6 +3431,7 @@
               setSpeechControls(true, true);
           });
           internalAudio?.addEventListener("playing", () => {
+            setMediaPlaybackSpeed(internalAudio, readingPlaybackSpeed());
             if (generation === speechGeneration && speechActive)
               setSpeechControls(true, false);
           });
@@ -3377,6 +3522,7 @@
             };
             player.onAudioStart = () => {
               if (generation !== speechGeneration) return;
+              setMediaPlaybackSpeed(player.internalAudio, readingPlaybackSpeed());
               highlightSpeechSentence(plan.segments[0]?.element || null);
               setSpeechStartControl("playing");
               log("Vorlesesitzung " + generation + " gibt Audio aus.");
@@ -3912,10 +4058,12 @@
           $("archiveConfirmDelete").classList.add("hidden");
           $("archiveCancelDelete").classList.add("hidden");
         }
-        function confirmArchiveDeletion(id, title, draft = null) {
+        function confirmArchiveDeletion(id, title, draft = null, expiredPin = false) {
           clearArchiveDownload();
-          showArchiveStatus("«" + title + "» samt Fotos " +
-            (draft ? "aus dem Archiv löschen?" : "und Audio aus dem Archiv löschen?"), "warning");
+          showArchiveStatus(expiredPin
+            ? "«" + title + "» ist älter als die Archivfrist. Anheftung lösen und endgültig löschen?"
+            : "«" + title + "» samt Fotos " +
+              (draft ? "aus dem Archiv löschen?" : "und Audio aus dem Archiv löschen?"), "warning");
           const confirm = $("archiveConfirmDelete");
           confirm.classList.remove("hidden");
           $("archiveCancelDelete").classList.remove("hidden");
@@ -4601,6 +4749,7 @@
         async function playArchivedSpeech(playback, firstSentence, generation) {
           cloudAudioUrl = URL.createObjectURL(playback.blob);
           const audio = new Audio(cloudAudioUrl);
+          setMediaPlaybackSpeed(audio, readingPlaybackSpeed());
           cloudAudio = audio;
           if (playback.startTime > 0) {
             audio.currentTime = playback.startTime;
@@ -4648,22 +4797,30 @@
         }
         async function toggleArchivePin(id) {
           const generation = archiveViewGeneration;
+          if (!$("archiveConfirmDelete").classList.contains("hidden")) {
+            clearArchiveDeletion();
+            showArchiveStatus("");
+          }
           try {
-            let pinned, expired;
+            let pinned, expiredTitle;
             await scanArchiveTransaction("readwrite", (documents, audio) => {
               const current = documents.get(id),
                 pin = audio.get(archivePinKey(id));
               pin.onsuccess = () => {
                 if (!current.result) return;
-                expired = current.result.createdAt <= archiveCutoff();
                 pinned = !pin.result;
-                if (expired && !pinned) deleteArchivedScan(documents, audio, id);
+                if (!pinned && current.result.createdAt <= archiveCutoff())
+                  expiredTitle = current.result.title || "Text";
                 else if (pinned) audio.put(true, archivePinKey(id));
                 else audio.delete(archivePinKey(id));
               };
             });
             if (generation !== archiveViewGeneration) return;
-            if (pinned === undefined || (expired && !pinned)) {
+            if (expiredTitle !== undefined) {
+              confirmArchiveDeletion(id, expiredTitle, null, true);
+              return;
+            }
+            if (pinned === undefined) {
               await openArchiveList();
               return;
             }
@@ -5194,12 +5351,14 @@
           try {
             if (generation !== archiveViewGeneration) return;
             const now = Date.now(),
-              summaries = [];
+              summaries = [],
+              quickActions = !archiveManaged && $("alternativeControlSymbols").checked;
             let pins, draftRecords;
             await purgeExpiredScans(now);
             await scanArchiveTransaction("readonly", (documents, audio) => {
-              if (archiveManaged) {
+              if (archiveManaged || quickActions)
                 pins = audio.getAllKeys(IDBKeyRange.bound("pin:", "pin:\uffff"));
+              if (archiveManaged) {
                 draftRecords = audio.getAll(IDBKeyRange.bound("draft:", "draft:\uffff"));
               }
               const cursor = documents.index("recent").openKeyCursor(null, "prev");
@@ -5247,7 +5406,40 @@
                 row.textContent = title;
                 row.onclick = () => openArchivedScan(id);
               }
-              $("archiveEntries").append(row);
+              if (quickActions) {
+                const group = document.createElement("div"), actions = document.createElement("div"),
+                  pin = $("archivePin").cloneNode(true), remove = $("archiveDelete").cloneNode(true);
+                group.className = "archive-quick-row";
+                actions.className = "archive-entry-actions";
+                pin.removeAttribute("id");
+                remove.removeAttribute("id");
+                pin.disabled = remove.disabled = false;
+                const updatePin = (pinned) => {
+                  pin.setAttribute("aria-pressed", String(pinned));
+                  pin.title = (pinned ? "Anheftung lösen" : "Anheften") + " · " + title;
+                  pin.setAttribute("aria-label", pin.title);
+                };
+                updatePin(pinnedKeys.has(archivePinKey(id)));
+                pin.onclick = async () => {
+                  archiveReadingScroll = $("archiveEntries").closest(".book-library-panel").scrollTop;
+                  pin.disabled = true;
+                  try {
+                    const pinned = await toggleArchivePin(id);
+                    if (pinned !== undefined) updatePin(pinned);
+                  } finally {
+                    pin.disabled = false;
+                  }
+                };
+                remove.title = title + " löschen";
+                remove.setAttribute("aria-label", remove.title);
+                remove.onclick = () => {
+                  archiveReadingScroll = $("archiveEntries").closest(".book-library-panel").scrollTop;
+                  confirmArchiveDeletion(id, title);
+                };
+                actions.append(pin, remove);
+                group.append(row, actions);
+                $("archiveEntries").append(group);
+              } else $("archiveEntries").append(row);
             }
             if (archiveManaged) {
               const selected = summaries.find(([, id]) => id === archiveSelectedId);
@@ -5567,14 +5759,14 @@
         function playInterfaceAnnouncement(filename) {
           interfaceAnnouncement ||= new Audio();
           interfaceAnnouncement.pause();
-          interfaceAnnouncement.src = new URL("capture-audio/" + filename + ".mp3", location.href).href;
+          interfaceAnnouncement.src = new URL("capture-audio/" + filename + ".mp3?v=3", location.href).href;
           return interfaceAnnouncement.play();
         }
         function announceScanCount(removed = false) {
           const session = scanSession, count = scanCaptures.length,
             filename = (removed ? "remaining-" : "") + count;
           playInterfaceAnnouncement(filename).catch((error) => {
-            if (error.name !== "AbortError" && scanSession === session && interfaceAnnouncement.src.endsWith("/" + filename + ".mp3") &&
+            if (error.name !== "AbortError" && scanSession === session && new URL(interfaceAnnouncement.src).pathname.endsWith("/" + filename + ".mp3") &&
                 scanCaptures.length === count && !scanRecognizing && !document.hidden)
               playScanConfirmationTone();
           });
@@ -5826,32 +6018,56 @@
           applyMagnifierPan();
         }
         function startMagnifierPan(event) {
-          if (
-            magnifierPointerId !== null ||
-            magnifierZoomLevels[magnifierZoomIndex] <= 1
-          )
-            return;
-          magnifierPointerId = event.pointerId;
-          magnifierDragOffsetX = event.clientX - magnifierPanX;
-          magnifierDragOffsetY = event.clientY - magnifierPanY;
+          if (magnifierGesture || event.button !== 0) return;
+          magnifierGesture = {
+            pointerId: event.pointerId,
+            x: event.clientX, y: event.clientY,
+            panX: magnifierPanX, panY: magnifierPanY,
+            dragged: false,
+          };
           const stage = event.currentTarget;
-          stage.classList.add("is-panning");
           stage.setPointerCapture?.(event.pointerId);
           event.preventDefault();
         }
         function moveMagnifierPan(event) {
-          if (event.pointerId !== magnifierPointerId) return;
-          magnifierPanX = event.clientX - magnifierDragOffsetX;
-          magnifierPanY = event.clientY - magnifierDragOffsetY;
+          const gesture = magnifierGesture;
+          if (event.pointerId !== gesture?.pointerId) return;
+          const dx = event.clientX - gesture.x, dy = event.clientY - gesture.y;
+          if (!gesture.dragged && Math.hypot(dx, dy) < 8) return;
+          gesture.dragged = true;
+          if (magnifierZoomIndex === 0) return;
+          event.currentTarget.classList.add("is-panning");
+          magnifierPanX = gesture.panX + dx;
+          magnifierPanY = gesture.panY + dy;
           applyMagnifierPan();
           event.preventDefault();
         }
         function endMagnifierPan(event) {
-          if (event.pointerId !== magnifierPointerId) return;
-          magnifierPointerId = null;
-          event.currentTarget.classList.remove("is-panning");
-          if (event.currentTarget.hasPointerCapture?.(event.pointerId))
-            event.currentTarget.releasePointerCapture(event.pointerId);
+          const gesture = magnifierGesture;
+          if (event.pointerId !== gesture?.pointerId) return;
+          magnifierGesture = null;
+          const stage = event.currentTarget;
+          stage.classList.remove("is-panning");
+          if (stage.hasPointerCapture?.(event.pointerId))
+            stage.releasePointerCapture(event.pointerId);
+          if (event.type === "pointerup" && !gesture.dragged &&
+              Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) < 8)
+            zoomMagnifierAt(event.clientX, event.clientY);
+        }
+        function zoomMagnifierAt(clientX, clientY) {
+          const video = $("magnifierVideo"),
+            bounds = video.parentElement.getBoundingClientRect(),
+            zoom = magnifierZoomLevels[magnifierZoomIndex],
+            x = (clientX - bounds.left - bounds.width / 2 - magnifierPanX) / zoom,
+            y = (clientY - bounds.top - bounds.height / 2 - magnifierPanY) / zoom;
+          if (video.videoWidth && video.videoHeight) {
+            const fit = Math.min(bounds.width / video.videoWidth, bounds.height / video.videoHeight);
+            if (Math.abs(x) > video.videoWidth * fit / 2 || Math.abs(y) > video.videoHeight * fit / 2) return;
+          }
+          const nextZoom = magnifierZoomLevels[Math.min(magnifierZoomIndex + 1, magnifierZoomLevels.length - 1)];
+          magnifierPanX = -x * nextZoom;
+          magnifierPanY = -y * nextZoom;
+          updateMagnifierZoom(1);
         }
         function updateMagnifierZoom(change = 0) {
           magnifierZoomIndex = Math.max(
@@ -5948,7 +6164,7 @@
           magnifierCamera = null;
           stopCamera();
           magnifierFrozen = false;
-          magnifierPointerId = null;
+          magnifierGesture = null;
           resetMagnifierPan();
           document.body.classList.remove("magnifier-open");
           $("magnifier").classList.add("hidden");
@@ -6026,7 +6242,12 @@
             }).map((book) => [book.id, book]));
           for (const book of Object.values(readJSON(usbBookLibraryStorage, {})))
             books.set(book.id, book);
-          return { books: Array.from(books.values()) };
+          const collator = new Intl.Collator("de-CH", { sensitivity: "base", numeric: true });
+          return {
+            books: Array.from(books.values()).sort((a, b) =>
+              collator.compare(a.title || a.name || "Hörbuch", b.title || b.name || "Hörbuch") ||
+              collator.compare(a.id, b.id)),
+          };
         }
         function localBookInfo() {
           return readJSON(localBookStorage, {});
@@ -6516,6 +6737,47 @@
         function bookProgressKey(book) {
           return "sehen-book-position-" + book.id;
         }
+        const playbackSpeeds = [0.8, 0.9, 1],
+          readingSpeedStorage = "sehen-reading-speed";
+        function storedPlaybackSpeed(key) {
+          const speed = Number(localStorage.getItem(key));
+          return playbackSpeeds.includes(speed) ? speed : 1;
+        }
+        function readingPlaybackSpeed() {
+          return storedPlaybackSpeed(readingSpeedStorage);
+        }
+        function setMediaPlaybackSpeed(media, speed) {
+          if (!media) return;
+          media.defaultPlaybackRate = speed;
+          media.playbackRate = speed;
+        }
+        function speedLabel(speed) {
+          return String(speed).replace(".", ",") + "×";
+        }
+        function updateReadingSpeedControl() {
+          const button = $("readingSpeed"), text = speedLabel(readingPlaybackSpeed());
+          button.textContent = text;
+          button.setAttribute("aria-label", "Vorlesegeschwindigkeit " + text);
+          button.classList.toggle("hidden", !$("dailyResultWorkspace").classList.contains("alternative-controls"));
+        }
+        function bookSpeedKey(book) {
+          return "sehen-book-speed-" + book.id;
+        }
+        function bookPlaybackSpeed(book = currentBook) {
+          return book ? storedPlaybackSpeed(bookSpeedKey(book)) : 1;
+        }
+        function applyBookPlaybackSpeed(media, book) {
+          setMediaPlaybackSpeed(media, bookPlaybackSpeed(book));
+        }
+        function updateBookSpeedControl() {
+          const button = $("bookSpeed"),
+            text = speedLabel(bookPlaybackSpeed()),
+            alternative = $("dailyBookWorkspace").classList.contains("alternative-controls");
+          button.textContent = text;
+          button.setAttribute("aria-label", "Wiedergabegeschwindigkeit " + text);
+          button.classList.toggle("hidden", !alternative);
+          button.disabled = !currentBook || Boolean(bookNavigation);
+        }
         function bookSummaryPositionKey(bookId) {
           return "sehen-book-summary-position-" + bookId;
         }
@@ -6670,6 +6932,7 @@
           $("bookLibrary").disabled = busy;
           $("bookSummary").classList.toggle("hidden", !currentBook?.summary?.text);
           $("bookSummary").disabled = busy;
+          updateBookSpeedControl();
           updateBookChapterSearchControls();
           for (const row of $("bookChapterResults").querySelectorAll("button"))
             row.setAttribute("aria-current", String(Number(row.dataset.chapter) === currentChapterIndex));
@@ -6848,8 +7111,10 @@
             candidate ||= await localBookFileUrl(book, file);
             if (signal.aborted) return;
             changedSource = true;
+            applyBookPlaybackSpeed(audio, book);
             await loadBookMetadata(audio, candidate, signal);
             if (signal.aborted) return;
+            applyBookPlaybackSpeed(audio, book);
             audio.currentTime = Number.isFinite(audio.duration)
               ? Math.max(0, Math.min(time, audio.duration)) : Math.max(0, time);
             currentChapterIndex = chapterIndex;
@@ -6873,6 +7138,7 @@
                 if (!before.src) clearBookAudio();
                 else {
                   await loadBookMetadata(audio, before.src, signal);
+                  applyBookPlaybackSpeed(audio, book);
                   audio.currentTime = before.time;
                 }
               } catch {
@@ -6900,6 +7166,7 @@
           currentBook = bookLibrary.books?.find((book) => book.id === id) || null;
           if (!currentBook?.chapters?.length)
             throw new Error("Für dieses Hörbuch sind keine Kapitel verfügbar.");
+          applyBookPlaybackSpeed(bookMedia(), currentBook);
           localStorage.setItem(activeBookStorage, currentBook.id);
           localStorage.setItem("sehen-active-book", currentBook.id);
           const progress = readJSON(bookProgressKey(currentBook), {});
@@ -6983,6 +7250,7 @@
         $("dailyArchive").onclick = () => {
           announceInterface("open-list");
           archiveManaged = false;
+          archiveSelectedId = null;
           archiveReadingScroll = 0;
           openArchiveList();
         };
@@ -7063,6 +7331,62 @@
           announceInterface("open-book");
           return openActiveBook().catch(showBookError);
         };
+        const homeTextLabelsStorage = "sehen-home-text-labels";
+        function fitHomeTextLabels() {
+          const home = $("dailyHome");
+          if (!home.classList.contains("show-text") || !home.clientWidth || !home.clientHeight) return;
+          const tiles = Array.from(home.querySelectorAll(".home-tile"), (tile) => {
+            const bounds = tile.getBoundingClientRect();
+            return {
+              label: tile.querySelector(".home-tile-text"),
+              maxWidth: Math.min(bounds.width * 0.9, tile.clientWidth),
+              maxHeight: Math.min(bounds.height * 0.9, tile.clientHeight),
+            };
+          });
+          let smallest = 1, largest = Math.max(1, Math.floor(Math.min(...tiles.map(({ maxHeight }) => maxHeight))));
+          while (smallest < largest) {
+            const size = Math.ceil((smallest + largest) / 2);
+            home.style.setProperty("--home-text-size", size + "px");
+            const fits = tiles.every(({ label, maxWidth, maxHeight }) => {
+              const measured = label.getBoundingClientRect();
+              return measured.width <= maxWidth && measured.height <= maxHeight;
+            });
+            if (fits) smallest = size;
+            else largest = size - 1;
+          }
+          home.style.setProperty("--home-text-size", smallest + "px");
+        }
+        new ResizeObserver(fitHomeTextLabels).observe($("dailyHome"));
+        function updateHomeTextLabels() {
+          const enabled = localStorage.getItem(homeTextLabelsStorage) === "on";
+          $("homeTextLabels").checked = enabled;
+          $("dailyHome").classList.toggle("show-text", enabled);
+          fitHomeTextLabels();
+        }
+        $("homeTextLabels").onchange = ({ currentTarget }) => {
+          localStorage.setItem(homeTextLabelsStorage, currentTarget.checked ? "on" : "off");
+          updateHomeTextLabels();
+        };
+        updateHomeTextLabels();
+        const alternativeControlSymbolsStorage = "sehen-alternative-control-symbols";
+        function updateAlternativeControlSymbols() {
+          const enabled = localStorage.getItem(alternativeControlSymbolsStorage) === "on";
+          $("alternativeControlSymbols").checked = enabled;
+          for (const icon of document.querySelectorAll(".reading-close .pictogram use"))
+            icon.setAttribute("href", enabled ? "#icon-back" : "#icon-close");
+          $("scanWorkspace").classList.toggle("alternative-controls", enabled);
+          $("dailyBookWorkspace").classList.toggle("alternative-controls", enabled);
+          $("dailyResultWorkspace").classList.toggle("alternative-controls", enabled);
+          updateBookSpeedControl();
+          updateReadingSpeedControl();
+          const anchor = enabled ? $("scanProgress") : $("scanCancel");
+          anchor.before($("scanCount").parentElement, $("scanUndo"));
+        }
+        $("alternativeControlSymbols").onchange = ({ currentTarget }) => {
+          localStorage.setItem(alternativeControlSymbolsStorage, currentTarget.checked ? "on" : "off");
+          updateAlternativeControlSymbols();
+        };
+        updateAlternativeControlSymbols();
         function openAdministration() {
           if (!localBookWriteBusy) bookLibrary = savedBookLibrary();
           for (const section of $("dailyAdminWorkspace").querySelectorAll(".admin-grid > details"))
@@ -7070,6 +7394,8 @@
           setDailyMode("admin");
           $("archiveKeepDays").value = archiveKeepDays();
           $("pageAlignmentEnabled").checked = pageAlignmentEnabled();
+          updateHomeTextLabels();
+          updateAlternativeControlSymbols();
           showArchiveKeepStatus("");
           $("bookHistoryStatus").hidden = true;
           updateAdminSettingsStatus();
@@ -7393,10 +7719,44 @@
           stopSpeech();
           showHome();
         };
+        const bookSpeedDialog = $("bookSpeedDialog"),
+          bookSpeedChoices = bookSpeedDialog.querySelectorAll("button[data-speed]");
+        let speedTarget = "book";
+        function openSpeedDialog(target) {
+          speedTarget = target;
+          const speed = target === "reading" ? readingPlaybackSpeed() : bookPlaybackSpeed();
+          for (const button of bookSpeedChoices)
+            button.setAttribute("aria-pressed", String(Number(button.dataset.speed) === speed));
+          bookSpeedDialog.showModal();
+          bookSpeedDialog.querySelector('[aria-pressed="true"]')?.focus();
+        }
+        $("readingSpeed").onclick = () => openSpeedDialog("reading");
+        $("bookSpeed").onclick = () => {
+          if (currentBook) openSpeedDialog("book");
+        };
+        for (const button of bookSpeedChoices) {
+          button.onclick = () => {
+            const speed = Number(button.dataset.speed);
+            if (!playbackSpeeds.includes(speed)) return;
+            if (speedTarget === "reading") {
+              localStorage.setItem(readingSpeedStorage, String(speed));
+              setMediaPlaybackSpeed(cloudAudio, speed);
+              setMediaPlaybackSpeed(cloudSpeechPlayer?.internalAudio, speed);
+              updateReadingSpeedControl();
+            } else if (currentBook) {
+              localStorage.setItem(bookSpeedKey(currentBook), String(speed));
+              applyBookPlaybackSpeed(bookMedia(), currentBook);
+              updateBookSpeedControl();
+            }
+            bookSpeedDialog.close();
+          };
+        }
+        $("bookSpeedCancel").onclick = () => bookSpeedDialog.close();
         $("bookPlay").onclick = () => {
           const audio = bookMedia();
           if (audio.paused) {
             interfaceAnnouncement?.pause();
+            applyBookPlaybackSpeed(audio, currentBook);
             audio.play().catch((error) =>
               setStatus("bookStatus", "Abspielen fehlgeschlagen: " + error.message, "error"),
             );
@@ -7550,8 +7910,8 @@
         magnifierStage.onpointerup = endMagnifierPan;
         magnifierStage.onpointercancel = endMagnifierPan;
         magnifierStage.onlostpointercapture = (event) => {
-          if (event.pointerId === magnifierPointerId) {
-            magnifierPointerId = null;
+          if (event.pointerId === magnifierGesture?.pointerId) {
+            magnifierGesture = null;
             magnifierStage.classList.remove("is-panning");
           }
         };
