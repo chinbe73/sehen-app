@@ -1287,8 +1287,8 @@
           Was möchtest du tun?
         </p>
         <div id="dailyHome" class="daily-actions">
-          <button id="dailyRead" class="home-tile read" aria-label="Vorlesen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-read"></use></svg><span class="home-tile-text" aria-hidden="true">Vorlesen</span></button>
-          <button id="dailyArchive" class="home-tile archive" aria-label="Texte"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-list"></use></svg><span class="home-tile-text" aria-hidden="true">Texte</span></button>
+          <button id="dailyRead" class="home-tile read" aria-label="Scannen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-read"></use></svg><span class="home-tile-text" aria-hidden="true">Scannen</span></button>
+          <button id="dailyArchive" class="home-tile archive" aria-label="Archiv"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-list"></use></svg><span class="home-tile-text" aria-hidden="true">Archiv</span></button>
           <button id="dailyMagnifier" class="home-tile magnify" aria-label="Lupe"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-loupe"></use></svg><span class="home-tile-text" aria-hidden="true">Lupe</span></button>
           <button id="dailyBook" class="home-tile book" aria-label="Hörbuch"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-headphones"></use></svg><span class="home-tile-text" aria-hidden="true">Hörbuch</span></button>
           <details id="homeAdmin" class="home-admin">
@@ -5759,7 +5759,7 @@
         function playInterfaceAnnouncement(filename) {
           interfaceAnnouncement ||= new Audio();
           interfaceAnnouncement.pause();
-          interfaceAnnouncement.src = new URL("capture-audio/" + filename + ".mp3?v=3", location.href).href;
+          interfaceAnnouncement.src = new URL("capture-audio/" + filename + ".mp3?v=4", location.href).href;
           return interfaceAnnouncement.play();
         }
         function announceScanCount(removed = false) {
