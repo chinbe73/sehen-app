@@ -24,21 +24,22 @@ function pagePixelCorners(corners, width, height) {
   return corners.map(([x, y]) => [x * (width - 1), y * (height - 1)]);
 }
 
-function findColorPageOutline({ contrast, neutrality }, width, height) {
-  const corners = findPageOutline(contrast, width, height, [135, 100, 75, 58, 40]);
+function findColorPageOutline({ contrast, neutrality }, width, height, edgeWarning = true) {
+  const corners = findPageOutline(contrast, width, height, [135, 100, 75, 58, 40], edgeWarning);
   // Only accept this fallback if the paper is less coloured than its surround on all four sides.
   return corners && hasFourPageEdges(pagePixelCorners(corners, width, height),
     neutrality, width, height, contrast.length * 0.18, 10, 10) ? corners : null;
 }
 
 // Find a convex quadrilateral whose four sides separate the paper from its surround.
-function findPageOutline(luminance, width, height, thresholds = [135, 100, 75, 55, 40]) {
+// With edgeWarning off, a page that reaches the frame edge shows no outline at all (the earlier behaviour).
+function findPageOutline(luminance, width, height, thresholds = [135, 100, 75, 55, 40], edgeWarning = true) {
   const minimumArea = luminance.length * 0.18;
   const margin = Math.max(3, Math.round(Math.min(width, height) * 0.035));
   const mask = closePageMaskGaps(luminance, width, height);
   const queue = new Int32Array(luminance.length);
   const seen = new Uint8Array(luminance.length);
-  let best = null, reflectionFallback = null;
+  let best = null, reflectionFallback = null, edgeFallback = null;
 
   // The printed photos can be much darker than the blank paper.
   for (const threshold of thresholds) {
@@ -61,19 +62,22 @@ function findPageOutline(luminance, width, height, thresholds = [135, 100, 75, 5
         visit(pixel - width, y > 0);
         visit(pixel + width, y + 1 < height);
       }
-      if (end < minimumArea * 0.55 || marginPixels > margin * 10 || borderPixels > margin * 2) continue;
-      const rows = Array.from({ length: height }, () => [width, -1]);
-      for (let i = 0; i < end; i++) {
-        const pixel = queue[i], x = pixel % width;
-        const row = rows[Math.floor(pixel / width)];
-        row[0] = Math.min(row[0], x);
-        row[1] = Math.max(row[1], x);
+      if (end < minimumArea * 0.55) continue;
+      if (marginPixels > margin * 10 || borderPixels > margin * 2) {
+        // The paper reaches the frame edge. Keep its clipped outline as a warning
+        // candidate, so the guide can still be shown and ask for more distance.
+        const clipped = pageComponentOutline(queue, end, width, height);
+        if (clipped) {
+          const area = pagePolygonArea(clipped.corners);
+          if (area >= minimumArea && area >= pagePolygonArea(clipped.hull) * 0.9 && end >= area * 0.7 &&
+              (!edgeFallback || area > edgeFallback.area))
+            edgeFallback = { corners: clipped.corners, area };
+        }
+        continue;
       }
-      const points = rows.flatMap(([left, right], y) =>
-        right > left ? [[left, y], [right, y]] : right === left ? [[left, y]] : []);
-      const hull = pageConvexHull(points);
-      const corners = pageQuadrilateral(hull);
-      if (!corners) continue;
+      const outline = pageComponentOutline(queue, end, width, height);
+      if (!outline) continue;
+      const { hull, corners } = outline;
       const area = pagePolygonArea(corners);
       if (area < minimumArea || area < pagePolygonArea(hull) * 0.9 || end < area * 0.54) continue;
       if (marginPixels) {
@@ -104,13 +108,36 @@ function findPageOutline(luminance, width, height, thresholds = [135, 100, 75, 5
     if (!reflectionFallback && !candidate && !ambiguousReflection && reflectionCandidate)
       reflectionFallback = reflectionCandidate;
   }
-  best ||= reflectionFallback;
+  best ||= reflectionFallback || (edgeWarning ? edgeFallback : null);
   if (!best) return null;
   const corners = best.corners;
   const first = corners.reduce((index, [x, y], i) =>
     x + y < corners[index][0] + corners[index][1] ? i : index, 0);
   return corners.slice(first).concat(corners.slice(0, first))
     .map(([x, y]) => [x / (width - 1), y / (height - 1)]);
+}
+
+function pageComponentOutline(queue, end, width, height) {
+  const rows = Array.from({ length: height }, () => [width, -1]);
+  for (let i = 0; i < end; i++) {
+    const pixel = queue[i], x = pixel % width;
+    const row = rows[Math.floor(pixel / width)];
+    row[0] = Math.min(row[0], x);
+    row[1] = Math.max(row[1], x);
+  }
+  const points = rows.flatMap(([left, right], y) =>
+    right > left ? [[left, y], [right, y]] : right === left ? [[left, y]] : []);
+  const hull = pageConvexHull(points);
+  const corners = pageQuadrilateral(hull);
+  return corners ? { hull, corners } : null;
+}
+
+// Share of the frame width or height that counts as too close to the edge.
+const pageEdgeMargin = 0.035;
+
+function pageNearFrameEdge(corners) {
+  return corners.some(([x, y]) =>
+    x < pageEdgeMargin || y < pageEdgeMargin || x > 1 - pageEdgeMargin || y > 1 - pageEdgeMargin);
 }
 
 function closePageMaskGaps(luminance, width, height) {
@@ -201,7 +228,8 @@ function hasFourPageEdges(corners, luminance, width, height, minimumArea, minimu
   });
 }
 
-function startPageAlignment(video, overlay, signal, { canScan, announceReady }) {
+// edgeWarning: show an orange dashed outline instead of nothing when the page is too close to the frame edge.
+function startPageAlignment(video, overlay, signal, { canScan, announceReady, edgeWarning = true }) {
   const sample = document.createElement("canvas");
   const context = sample.getContext("2d", { willReadFrequently: true });
   if (!context || signal.aborted) return;
@@ -234,6 +262,7 @@ function startPageAlignment(video, overlay, signal, { canScan, announceReady }) 
     const points = corners.map(([x, y]) => `${x * videoWidth},${y * videoHeight}`).join(" ");
     for (const stroke of strokes) stroke.setAttribute("points", points);
     overlay.classList.toggle("page-ready", ready);
+    overlay.classList.toggle("page-edge", edgeWarning && pageNearFrameEdge(corners));
     overlay.style.visibility = "visible";
   }
 
@@ -255,9 +284,9 @@ function startPageAlignment(video, overlay, signal, { canScan, announceReady }) 
     context.drawImage(video, 0, 0, width, height);
     const { data } = context.getImageData(0, 0, width, height);
     const luminance = pageLuminance(data);
-    const brightnessOutline = findPageOutline(luminance, width, height);
+    const brightnessOutline = findPageOutline(luminance, width, height, undefined, edgeWarning);
     const color = !brightnessOutline || usesColor ? pageColorContrast(data, luminance) : null;
-    const corners = brightnessOutline || findColorPageOutline(color, width, height);
+    const corners = brightnessOutline || findColorPageOutline(color, width, height, edgeWarning);
     const nearby = corners && stableOutline && samePosition(corners, stableOutline);
     // Track the last complete outline before and after confirmation. A new corner fit
     // can skip a frame or jump while the original four edges are still present.
@@ -283,7 +312,8 @@ function startPageAlignment(video, overlay, signal, { canScan, announceReady }) 
       if (now - lastSupported >= lossGraceMs) clear();
     }
     if (!stableOutline) return;
-    ready = stableSamples >= requiredSamples;
+    // A page too close to the frame edge shows the warning outline, never the green one.
+    ready = stableSamples >= requiredSamples && !(edgeWarning && pageNearFrameEdge(stableOutline));
     display(stableOutline, videoWidth, videoHeight);
     if (ready && !announced) announced = announceReady();
   }

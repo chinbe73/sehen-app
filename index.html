@@ -129,15 +129,6 @@
         align-items: center;
         justify-content: center;
       }
-      .primary {
-        background: #0b4e8a;
-        color: #fff;
-        border-color: #0b4e8a;
-      }
-      .secondary {
-        background: #e7f1fa;
-        border-color: #7e9db9;
-      }
       .danger {
         color: #98251f;
         border-color: #d79691;
@@ -276,22 +267,14 @@
         white-space: nowrap;
         box-shadow: 0 2px 10px #17213333;
       }
-      .home-tile .pictogram {
-        width: min(56%, 18dvh, 140px);
-        height: auto;
-        aspect-ratio: 1;
-        flex: none;
-      }
       .home-tile .home-tile-text {
-        display: none;
+        display: block;
         flex: none;
         font-size: var(--home-text-size, clamp(1.25rem, min(7vw, 10dvh), 5.5rem));
         font-weight: 900;
         line-height: 1.1;
         white-space: nowrap;
       }
-      .daily-actions.show-text .home-tile .pictogram { display: none; }
-      .daily-actions.show-text .home-tile-text { display: block; }
       .pictogram-defs {
         position: absolute;
         width: 0;
@@ -530,6 +513,23 @@
         border-color: #172133;
       }
       #bookSpeedCancel { margin-top: 12px; }
+      .delete-dialog { width: min(44rem, calc(100% - 32px)); text-align: center; }
+      .delete-dialog h2 { font-size: clamp(1.8rem, 5vw, 3rem); }
+      .delete-dialog p { font-size: clamp(1.1rem, 3vw, 1.6rem); }
+      .delete-dialog p:empty { display: none; }
+      .delete-dialog button {
+        display: block;
+        width: 100%;
+        min-height: clamp(110px, 20dvh, 180px);
+        font-size: clamp(2rem, 7vw, 3.6rem);
+        font-weight: 900;
+      }
+      #deleteDialogConfirm {
+        color: #fff;
+        background: #c21923;
+        border: 4px solid #6e0f15;
+      }
+      #deleteDialogCancel { margin-top: 14px; }
       #bookStatus {
         margin: 8px 0 0;
       }
@@ -622,19 +622,6 @@
       #bookSummary { margin-top: 8px; }
       #adminCloudUsageStatus p { margin: 0; }
       #adminCloudUsageStatus p + p { margin-top: 12px; }
-      .book-choice-list { display: grid; gap: 8px; }
-      .book-choice-list button {
-        justify-content: flex-start;
-        min-height: 58px;
-        border-width: 3px;
-        text-align: left;
-      }
-      .book-choice-list button.selected {
-        background: #e7f7ea;
-        border-color: #075b3b;
-        color: #063f2a;
-        box-shadow: inset 0 0 0 2px #075b3b;
-      }
       .daily-output {
         min-height: 0;
         font-size: calc(clamp(1.7rem, 6vw, 3rem) * var(--reading-text-scale, 1));
@@ -712,28 +699,6 @@
         line-height: 1.35;
       }
       .document-aside h3,
-      .figure-information h3 {
-        margin-bottom: 0.45em;
-        color: #17456c;
-        font-size: 0.9em;
-      }
-      .figure-information {
-        margin-top: 12px;
-        padding-top: 12px;
-        border-top: 3px solid #91a7bd;
-        font-size: 0.9em;
-      }
-      .daily-video {
-        max-height: 25vh;
-        margin: 0;
-      }
-      body.diagnosis-open {
-        display: block;
-        overflow: auto;
-      }
-      body.diagnosis-open #daily {
-        min-height: calc(100vh - 24px);
-      }
       .magnifier-stage {
         position: relative;
         height: min(62vh, 620px);
@@ -879,10 +844,43 @@
       .scan-page-outline .outline-border { stroke: #111; stroke-width: 10; }
       .scan-page-outline .outline-line { stroke: #fff; stroke-width: 5; }
       .scan-page-outline.page-ready .outline-line { stroke: #a1ff28; }
+      .scan-page-outline.page-edge .outline-line { stroke: #ff7a1a; stroke-dasharray: 18 12; }
+      @property --scan-progress {
+        syntax: "<number>";
+        inherits: false;
+        initial-value: 0;
+      }
       .scan-progress {
         height: 14px;
         width: 100%;
         accent-color: #075b3b;
+      }
+      .scan-pie {
+        --scan-progress: 0;
+        display: grid;
+        place-items: center;
+        background: rgba(0, 0, 0, 0.35);
+        transition: --scan-progress 0.8s ease-out;
+      }
+      .scan-pie.hidden { display: none; }
+      .scan-pie-disc {
+        display: grid;
+        place-items: center;
+        height: 100%;
+        max-width: 100%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: conic-gradient(rgba(255, 224, 74, 0.6) calc(var(--scan-progress) * 1%), rgba(0, 0, 0, 0.3) 0);
+        box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.75);
+      }
+      .scan-pie-text {
+        padding: 0.1em 0.4em;
+        border-radius: 0.3em;
+        color: #fff;
+        background: rgba(0, 0, 0, 0.6);
+        font-size: clamp(2.5rem, 12vmin, 7rem);
+        font-weight: 900;
+        line-height: 1.1;
       }
       body.scan-open {
         max-width: none;
@@ -943,6 +941,15 @@
         font-weight: 700;
         line-height: 1.35;
         overflow-wrap: anywhere;
+      }
+      .log-view {
+        max-height: 50vh;
+        overflow: auto;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        user-select: text;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-weight: 400;
       }
       .test-action {
         background: #ffd400 !important;
@@ -1020,12 +1027,8 @@
       }
       #dailySpeechError { grid-column: 1; grid-row: 2; margin: 0; }
       #dailyResultWorkspace > .reading-rail { grid-column: 2; grid-row: 1 / -1; }
-      #scanWorkspace:not(.alternative-controls) {
-        --scan-count-height: clamp(30px, 5dvh, 40px);
-        --reading-rail-width: min(var(--reading-rail-ideal), max(44px, calc((var(--reading-rail-height) - var(--scan-count-height) - 4 * var(--reading-rail-gap)) / 4)));
-      }
       #dailyBookWorkspace.has-book-library,
-      #dailyResultWorkspace.alternative-controls {
+      #dailyResultWorkspace {
         --reading-rail-width: min(var(--reading-rail-ideal), max(44px, calc((var(--reading-rail-height) - 4 * var(--reading-rail-gap)) / 5)));
       }
       .reading-rail {
@@ -1059,7 +1062,7 @@
         background: #ffe04a;
       }
       .reading-rail .reading-play,
-      .alternative-controls #scanFinish {
+      #scanFinish {
         background: #43e776;
         color: #101d14;
       }
@@ -1075,8 +1078,8 @@
         width: 100%;
         height: 100%;
       }
-      .alternative-controls #bookLibrary { padding: 2px; }
-      .alternative-controls #bookLibrary .pictogram { width: 100%; height: 100%; }
+      #bookLibrary { padding: 2px; }
+      #bookLibrary .pictogram { width: 100%; height: 100%; }
       .reading-rail .reading-close {
         margin-top: auto;
         color: #c21923;
@@ -1103,15 +1106,9 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        gap: 4px;
-        flex: 0 0 var(--scan-count-height);
-        min-height: 0;
         line-height: 1;
-        font-size: clamp(1.25rem, 3vw, 2rem);
         font-weight: 850;
         font-variant-numeric: tabular-nums;
-      }
-      .alternative-controls .scan-count {
         position: absolute;
         top: 10px;
         right: 10px;
@@ -1128,26 +1125,16 @@
         pointer-events: none;
       }
       .scan-count .pictogram {
-        width: clamp(22px, 3vw, 32px);
-        height: clamp(22px, 3vw, 32px);
-      }
-      .alternative-controls .scan-count .pictogram {
         width: calc(var(--scan-delete-height) * 0.32);
         height: calc(var(--scan-delete-height) * 0.32);
       }
       #scanCaptureView { --scan-delete-height: var(--iphone-rail-size, var(--reading-rail-width)); }
-      #scanUndoText { display: none; }
-      .alternative-controls #scanUndoText { display: inline; }
-      .alternative-controls #scanUndo .pictogram { display: none; }
-      #scanFinishText { display: none; }
-      .alternative-controls #scanFinish .pictogram { display: none; }
-      .alternative-controls #scanFinishText {
-        display: inline;
+      #scanFinishText {
         font-size: calc(var(--control-size) * 0.46);
         font-weight: 900;
         line-height: 1;
       }
-      .alternative-controls #scanUndo {
+      #scanUndo {
         position: absolute;
         right: 10px;
         bottom: 10px;
@@ -1162,16 +1149,16 @@
         border: 3px solid #c21923;
         background: #fff;
       }
-      #scanProgress, #scanStatus.error, #scanStatus.warning {
+      #scanProgress {
         position: absolute;
-        inset: auto 10px 10px;
+        inset: 0;
+        z-index: 3;
+      }
+      #scanStatus.error, #scanStatus.warning {
+        position: absolute;
+        inset: auto 10px calc(var(--scan-delete-height) + 20px);
         width: calc(100% - 20px);
         z-index: 2;
-      }
-      .alternative-controls #scanProgress,
-      .alternative-controls #scanStatus.error,
-      .alternative-controls #scanStatus.warning {
-        bottom: calc(var(--scan-delete-height) + 20px);
       }
       #scanStatus:not(.error):not(.warning) {
         position: absolute;
@@ -1201,17 +1188,9 @@
         <symbol id="icon-read" viewBox="0 0 64 64">
           <path d="M32 16c-7-6-17-7-26-5v37c9-2 19-1 26 5 7-6 17-7 26-5V11c-9-2-19-1-26 5Zm0 0v36M14 22c4 0 8 1 11 3m-11 6c4 0 8 1 11 3m14-9c3-2 7-3 11-3m-11 12c3-2 7-3 11-3" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
         </symbol>
-        <symbol id="icon-list" viewBox="0 0 64 64">
-          <path d="M24 15h33M24 32h33M24 49h33" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
-          <circle cx="10" cy="15" r="4.5" fill="currentColor"/><circle cx="10" cy="32" r="4.5" fill="currentColor"/><circle cx="10" cy="49" r="4.5" fill="currentColor"/>
-        </symbol>
         <symbol id="icon-loupe" viewBox="0 0 64 64">
           <circle cx="26" cy="26" r="17" fill="none" stroke="currentColor" stroke-width="7"/>
           <path d="m39 39 15 15" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
-        </symbol>
-        <symbol id="icon-headphones" viewBox="0 0 64 64">
-          <path d="M9 35v-5a23 23 0 0 1 46 0v5" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
-          <rect x="6" y="31" width="14" height="22" rx="5" fill="currentColor"/><rect x="44" y="31" width="14" height="22" rx="5" fill="currentColor"/>
         </symbol>
         <symbol id="icon-camera" viewBox="0 0 64 64">
           <path d="M5 19h12l5-8h20l5 8h12v33H5z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
@@ -1220,17 +1199,8 @@
         <symbol id="icon-pages" viewBox="0 0 64 64">
           <path d="M24 18V7h27v37H40M12 19h27v37H12z" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
         </symbol>
-        <symbol id="icon-check" viewBox="0 0 64 64">
-          <path d="m12 34 13 13 27-29" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-        </symbol>
-        <symbol id="icon-close" viewBox="0 0 64 64">
-          <path d="m16 16 32 32m0-32L16 48" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
-        </symbol>
         <symbol id="icon-back" viewBox="0 0 64 64">
           <path d="M55 32H9m20-20L9 32l20 20" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-        </symbol>
-        <symbol id="icon-undo" viewBox="0 0 64 64">
-          <path d="M10 15v19h19M11 33l10-10a18 18 0 1 1 13 31" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
         </symbol>
         <symbol id="icon-play" viewBox="0 0 64 64">
           <path d="M18 9a2 2 0 0 0-3 2v42a2 2 0 0 0 3 2l35-21a2.4 2.4 0 0 0 0-4z" fill="currentColor"/>
@@ -1287,10 +1257,10 @@
           Was möchtest du tun?
         </p>
         <div id="dailyHome" class="daily-actions">
-          <button id="dailyRead" class="home-tile read" aria-label="Scannen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-read"></use></svg><span class="home-tile-text" aria-hidden="true">Scannen</span></button>
-          <button id="dailyArchive" class="home-tile archive" aria-label="Archiv"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-list"></use></svg><span class="home-tile-text" aria-hidden="true">Archiv</span></button>
-          <button id="dailyMagnifier" class="home-tile magnify" aria-label="Lupe"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-loupe"></use></svg><span class="home-tile-text" aria-hidden="true">Lupe</span></button>
-          <button id="dailyBook" class="home-tile book" aria-label="Hörbuch"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-headphones"></use></svg><span class="home-tile-text" aria-hidden="true">Hörbuch</span></button>
+          <button id="dailyRead" class="home-tile read" aria-label="Scannen"><span class="home-tile-text" aria-hidden="true">Scannen</span></button>
+          <button id="dailyArchive" class="home-tile archive" aria-label="Archiv"><span class="home-tile-text" aria-hidden="true">Archiv</span></button>
+          <button id="dailyMagnifier" class="home-tile magnify" aria-label="Lupe"><span class="home-tile-text" aria-hidden="true">Lupe</span></button>
+          <button id="dailyBook" class="home-tile book" aria-label="Hörbuch"><span class="home-tile-text" aria-hidden="true">Hörbuch</span></button>
           <details id="homeAdmin" class="home-admin">
             <summary aria-label="Verwaltung"></summary>
             <button id="openAdmin" type="button">Verwaltung öffnen</button>
@@ -1310,8 +1280,8 @@
             <button id="dailyAgain" class="reading-play" aria-label="Vorlesen" disabled><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-play"></use></svg></button>
             <button id="dailyTextLarger" type="button" aria-label="Text vergrössern"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-text-larger"></use></svg></button>
             <button id="dailyTextSmaller" type="button" aria-label="Text verkleinern"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-text-smaller"></use></svg></button>
-            <button id="readingSpeed" type="button" class="hidden" aria-label="Vorlesegeschwindigkeit 1×">1×</button>
-            <button id="dailyResultClose" class="reading-close" aria-label="Schliessen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg></button>
+            <button id="readingSpeed" type="button" aria-label="Vorlesegeschwindigkeit 1×">1×</button>
+            <button id="dailyResultClose" class="reading-close" aria-label="Schliessen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-back"></use></svg></button>
           </div>
         </div>
         <div id="dailyBookWorkspace" class="workflow daily-workflow hidden">
@@ -1323,7 +1293,7 @@
                   <h2 id="bookTitle">Kein Hörbuch ausgewählt</h2>
                   <p id="bookAuthor"></p>
                 </div>
-                <button id="bookSpeed" type="button" class="hidden" aria-label="Wiedergabegeschwindigkeit 1×">1×</button>
+                <button id="bookSpeed" type="button" aria-label="Wiedergabegeschwindigkeit 1×">1×</button>
               </div>
               <div class="book-chapters">
                 <button id="bookPrevious" type="button"></button>
@@ -1344,8 +1314,8 @@
             <button id="bookBack30" type="button" aria-label="30 Sekunden zurück" title="30 Sekunden zurück"><svg class="pictogram" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="#icon-back30"></use></svg></button>
             <button id="bookSearch" type="button" aria-label="Kapitel suchen" title="Kapitel suchen"><svg class="pictogram" viewBox="4 4 56 56" aria-hidden="true" focusable="false"><use href="#icon-loupe" width="64" height="64"></use></svg></button>
             <button id="bookLibrary" type="button" class="hidden" aria-label="Hörbuch auswählen" title="Hörbuch auswählen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-library"></use></svg></button>
-            <button id="bookClose" type="button" class="reading-close" aria-label="Schliessen" title="Schliessen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg></button>
-            <button id="bookSearchClose" type="button" class="reading-close hidden" aria-label="Kapitelsuche schliessen" title="Kapitelsuche schliessen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg></button>
+            <button id="bookClose" type="button" class="reading-close" aria-label="Schliessen" title="Schliessen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-back"></use></svg></button>
+            <button id="bookSearchClose" type="button" class="reading-close hidden" aria-label="Kapitelsuche schliessen" title="Kapitelsuche schliessen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-back"></use></svg></button>
           </div>
           <audio id="bookAudio" preload="metadata"></audio>
           <button id="bookVideoSurface" type="button" class="hidden" aria-label="Video pausieren und zum Hörbuch zurück">
@@ -1396,27 +1366,23 @@
                   <button id="archiveExport" type="button" aria-label="ZIP exportieren" title="ZIP exportieren"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-box"></use></svg></button>
                   <button id="archivePin" type="button" aria-label="Anheften" title="Anheften"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-pin"></use></svg></button>
                   <button id="archiveReprocess" type="button" aria-label="Neu verarbeiten" title="Neu verarbeiten"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-refresh"></use></svg></button>
-                  <button id="archiveReview" type="button" aria-label="Mit KI nachprüfen" title="Mit KI nachprüfen">KI</button>
                   <button id="archiveDelete" type="button" aria-label="Löschen" title="Löschen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-trash"></use></svg></button>
                 </div>
               </div>
               <div id="archiveDraftActions" class="archive-entry-actions hidden" aria-label="Aktionen für den Entwurf">
                 <button id="archiveResumeDraft" type="button">Fortsetzen</button>
-                <button id="archiveReadDraft" type="button">Teiltext öffnen</button>
+                <button id="archiveReadDraft" type="button">Öffnen</button>
                 <button id="archiveDeleteDraft" type="button" class="danger">Entwurf löschen</button>
               </div>
-              <div id="archiveTransfers">
+              <div>
                 <button id="archiveShareZip" type="button" class="hidden">ZIP TEILEN</button>
                 <a id="archiveSaveZip" class="hidden" download>ZIP HERUNTERLADEN</a>
-                <button id="archiveConfirmDelete" class="danger hidden">ENDGÜLTIG LÖSCHEN</button>
-                <button id="archiveCancelDelete" class="hidden">ABBRECHEN</button>
-                <button id="archiveList" class="hidden">ZUR LISTE</button>
               </div>
             </div>
             <div id="archiveEntries"></div>
           </div>
           <div class="reading-rail">
-            <button id="archiveClose" class="reading-close" aria-label="Schliessen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg></button>
+            <button id="archiveClose" class="reading-close" aria-label="Schliessen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-back"></use></svg></button>
           </div>
         </div>
         <div id="dailyBookLibraryWorkspace" class="workflow daily-workflow hidden">
@@ -1425,7 +1391,7 @@
             <div id="bookLibraryCards"></div>
           </div>
           <div class="reading-rail">
-            <button id="bookLibraryBack" type="button" class="reading-close" aria-label="Zur Startseite" title="Zur Startseite"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg></button>
+            <button id="bookLibraryBack" type="button" class="reading-close" aria-label="Zur Startseite" title="Zur Startseite"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-back"></use></svg></button>
           </div>
         </div>
         <div id="dailyAdminWorkspace" class="workflow daily-workflow hidden">
@@ -1436,14 +1402,9 @@
               <div class="admin-section-content">
                 <button id="manageArchive" type="button">ARCHIV VERWALTEN</button>
                 <label for="archiveKeepDays">Aufbewahrung in Tagen</label>
-                <input id="archiveKeepDays" type="number" min="1" max="365" step="1" inputmode="numeric" value="2" />
+                <input id="archiveKeepDays" type="number" min="1" max="365" step="1" inputmode="numeric" value="7" />
                 <button id="saveArchiveKeepDays" type="button">FRIST SPEICHERN</button>
                 <p id="archiveKeepStatus" class="status" role="status" hidden></p>
-                <label class="admin-option">
-                  <input id="pageAlignmentEnabled" type="checkbox" aria-describedby="pageAlignmentHint" />
-                  Ausrichtungshilfe mit Ansage
-                </label>
-                <small id="pageAlignmentHint">Für helle Blätter mit sichtbarem Rand auf einer dunklen, matten Unterlage.</small>
               </div>
             </details>
             <details>
@@ -1501,40 +1462,41 @@
               <div class="admin-section-content">
                 <p id="adminReleaseInfo">Version wird geladen …</p>
                 <p id="dailyStructure" class="structure-diagnostics">Noch keine Strukturdaten vorhanden.</p>
-                <button id="dailyDownloadRaw" class="test-action" disabled>AZURE-ROHDATEN LADEN</button>
+                <details id="adminLogSection">
+                  <summary>Protokoll</summary>
+                  <pre id="adminLog" class="structure-diagnostics log-view" tabindex="0"></pre>
+                  <button id="adminLogCopy" type="button">PROTOKOLL KOPIEREN</button>
+                  <p id="adminLogStatus" class="status" role="status" hidden></p>
+                </details>
               </div>
             </details>
             <details>
               <summary>Allgemein</summary>
               <div class="admin-section-content">
+                <div role="radiogroup" aria-labelledby="pageAlignmentLabel" aria-describedby="pageAlignmentHint">
+                  <strong id="pageAlignmentLabel">Ausrichtungshilfe mit Ansage</strong>
+                  <label class="admin-option"><input type="radio" name="pageAlignmentMode" value="off" /> Aus</label>
+                  <label class="admin-option"><input type="radio" name="pageAlignmentMode" value="simple" /> Einfach: grüner Rahmen, am Bildrand nichts</label>
+                  <label class="admin-option"><input type="radio" name="pageAlignmentMode" value="edge" /> Mit Randwarnung: oranger Rahmen am Bildrand</label>
+                </div>
+                <small id="pageAlignmentHint">Für helle Blätter mit sichtbarem Rand auf einer dunklen, matten Unterlage.</small>
                 <label class="admin-option">
-                  <input id="homeTextLabels" type="checkbox" />
-                  Texte statt Symbole auf der Startseite
+                  <input id="interfaceAnnouncementsEnabled" type="checkbox" aria-describedby="interfaceAnnouncementsHint" />
+                  Sprachansagen bei Tasten und Abläufen
                 </label>
-                <label class="admin-option">
-                  <input id="alternativeControlSymbols" type="checkbox" />
-                  Alternative Symbole und Kamerabedienung
-                </label>
+                <small id="interfaceAnnouncementsHint">Gilt für gesprochene Hinweise wie «Lupe» oder «Seite 2». Vorlesen und Hörbücher bleiben unverändert.</small>
                 <button id="adminResetOpen" type="button" class="danger">Alle lokalen Daten löschen</button>
+                <p id="adminResetStatus" class="status" role="status" hidden></p>
               </div>
             </details>
           </div>
           <div class="reading-rail">
             <button id="dailyFullscreen" type="button" class="hidden" aria-label="Vollbild einschalten" title="Vollbild einschalten"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-fullscreen"></use></svg></button>
-            <button id="dailyAdminClose" class="reading-close" aria-label="Schliessen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg></button>
+            <button id="dailyAdminClose" class="reading-close" aria-label="Schliessen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-back"></use></svg></button>
           </div>
         </div>
       </section>
     </main>
-    <dialog id="adminResetDialog" class="admin-dialog" aria-labelledby="adminResetTitle" aria-describedby="adminResetDescription">
-      <h2 id="adminResetTitle">Alle lokalen Daten löschen?</h2>
-      <p id="adminResetDescription">Sehen löscht das Lesearchiv mit Fotos, Text und Audio, lokal gespeicherte Hörbücher samt Hörpositionen, Einstellungen und gespeicherte Zugangsdaten in diesem Browser. Das Löschen lässt sich nicht rückgängig machen.</p>
-      <p id="adminResetStatus" class="status" role="status" hidden></p>
-      <div class="actions">
-        <button id="adminResetCancel" type="button" autofocus>Abbrechen</button>
-        <button id="adminResetConfirm" type="button" class="danger">Endgültig löschen</button>
-      </div>
-    </dialog>
     <dialog id="bookSpeedDialog" class="admin-dialog" aria-labelledby="bookSpeedTitle">
       <h2 id="bookSpeedTitle">Wiedergabegeschwindigkeit</h2>
       <div class="book-speed-choices">
@@ -1544,13 +1506,11 @@
       </div>
       <button id="bookSpeedCancel" type="button">Schliessen</button>
     </dialog>
-    <dialog id="localBookDeleteDialog" class="admin-dialog" aria-labelledby="localBookDeleteTitle" aria-describedby="localBookDeleteDescription">
-      <h2 id="localBookDeleteTitle"></h2>
-      <p id="localBookDeleteDescription">Die lokale Kopie wird entfernt. Die Hörposition bleibt gespeichert.</p>
-      <div class="actions">
-        <button id="localBookDeleteCancel" type="button" autofocus>Abbrechen</button>
-        <button id="localBookDeleteConfirm" type="button" class="danger">Löschen</button>
-      </div>
+    <dialog id="deleteDialog" class="admin-dialog delete-dialog" aria-labelledby="deleteDialogTitle" aria-describedby="deleteDialogDescription">
+      <h2 id="deleteDialogTitle"></h2>
+      <p id="deleteDialogDescription"></p>
+      <button id="deleteDialogConfirm" type="button" class="danger">Löschen</button>
+      <button id="deleteDialogCancel" type="button" autofocus>Abbrechen</button>
     </dialog>
     <main id="scan" class="hidden">
       <section class="panel">
@@ -1567,16 +1527,18 @@
               <polygon class="outline-border" />
               <polygon class="outline-line" />
             </svg>
-            <progress id="scanProgress" class="scan-progress hidden" max="100" value="0"
-              aria-label="Fortschritt der Texterkennung"></progress>
+            <div class="scan-count" aria-hidden="true"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-pages"></use></svg><span id="scanCount">0</span></div>
+            <button id="scanUndo" type="button" aria-label="Letzte Aufnahme löschen" title="Letzte Aufnahme löschen" disabled><span aria-hidden="true">Löschen</span></button>
+            <div id="scanProgress" class="scan-pie hidden" role="progressbar" aria-valuemin="0"
+              aria-valuemax="100" aria-valuenow="0" aria-label="Fortschritt der Texterkennung">
+              <div class="scan-pie-disc"><span id="scanProgressText" class="scan-pie-text" aria-hidden="true"></span></div>
+            </div>
             <p id="scanStatus" class="status" role="status" aria-live="assertive"></p>
           </div>
           <div class="reading-rail">
             <button id="scanCapture" class="capture" aria-label="Seite aufnehmen" disabled><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-camera"></use></svg></button>
-            <button id="scanFinish" aria-label="Text anzeigen" disabled><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-check"></use></svg><span id="scanFinishText" aria-hidden="true">OK</span></button>
-            <div class="scan-count" aria-hidden="true"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-pages"></use></svg><span id="scanCount">0</span></div>
-            <button id="scanUndo" type="button" aria-label="Letzte Aufnahme löschen" title="Letzte Aufnahme löschen" disabled><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-undo"></use></svg><span id="scanUndoText" aria-hidden="true">Löschen</span></button>
-            <button id="scanCancel" class="reading-close" aria-label="Schliessen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg></button>
+            <button id="scanFinish" aria-label="Text anzeigen" disabled><span id="scanFinishText" aria-hidden="true">OK</span></button>
+            <button id="scanCancel" class="reading-close" aria-label="Schliessen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-back"></use></svg></button>
           </div>
         </div>
       </section>
@@ -1605,11 +1567,11 @@
           <button id="magnifierMinus" aria-label="Weniger vergrössern">−</button>
           <button id="magnifierFreeze" type="button" class="reading-play" aria-label="Bild anhalten" title="Bild anhalten"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-pause"></use></svg></button>
           <button id="magnifierFilter" type="button" aria-label="Schwarz-Weiss-Hochkontrast einschalten" title="Schwarz-Weiss-Hochkontrast einschalten"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-contrast"></use></svg></button>
-          <button id="magnifierClose" type="button" class="reading-close" aria-label="Schliessen" title="Schliessen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg></button>
+          <button id="magnifierClose" type="button" class="reading-close" aria-label="Schliessen" title="Schliessen"><svg class="pictogram" aria-hidden="true" focusable="false"><use href="#icon-back"></use></svg></button>
         </div>
       </section>
     </main>
-    <script src="page-alignment.js?v=5"></script>
+    <script src="page-alignment.js?v=6"></script>
     <script>
       (() => {
         "use strict";
@@ -1689,11 +1651,14 @@
           importPhotos = [],
           archiveImportRun = null,
           archiveReprocessing = false,
+          archiveCatchUp = null,
+          archiveCatchUpDraft = null,
+          archivePhotoView = false,
+          backgroundScan = null,
           archiveZipGeneration = 0,
           archiveZipUrl = "",
-          archiveKeepPendingDays = null,
-          releaseSourcePromise = null,
-          lastAzureAnalysis = null;
+          releaseSourcePromise = null;
+        const archiveCatchUpTried = new Map();
         const readJSON = (key, fallback) => {
             try {
               return (
@@ -1704,11 +1669,20 @@
             }
           };
         const log = (message) => {
+          // The date matters because an entry's log keeps lines from several days.
+          const now = new Date();
           events.push(
-            "[" + new Date().toLocaleTimeString("de-CH") + "] " + message,
+            "[" + now.toLocaleDateString("de-CH", { day: "2-digit", month: "2-digit" }) + " " +
+              now.toLocaleTimeString("de-CH") + "] " + message,
           );
-          if (events.length > 60) events.shift();
+          if (events.length > 200) events.shift();
+          eventCount++;
         };
+        // A mark taken before some work lets an archive entry keep only the messages written since then.
+        let eventCount = 0;
+        const logMark = () => eventCount,
+          eventsSince = (mark) => events.slice(events.length - Math.min(events.length, Math.max(0, eventCount - mark))),
+          draftLogStarts = new Map();
         const setStatus = (id, message, kind = "") => {
           const node = $(id);
           node.textContent = message;
@@ -2037,9 +2011,12 @@
             if (!measured || !next) continue;
             const { box, lineCount, lineHeight: height } = measured,
               gap = next.box.y0 - box.y1;
-            if (!aligned(box, next.box) || gap < -lineHeight * 0.3) continue;
+            // A title may sit slightly off the text column below it, especially on tilted photos.
+            const titleRole = ["title", "sectionHeading"].includes(paragraph.role);
+            if (gap < -lineHeight * 0.3 ||
+                (!aligned(box, next.box) && !(titleRole && Math.abs(box.x0 - next.box.x0) <= lineHeight * 1.2))) continue;
             if (
-              ["title", "sectionHeading"].includes(paragraph.role) &&
+              titleRole &&
               lineCount <= 3 && height >= lineHeight * 1.65 &&
               next.lineCount >= 2 && gap <= lineHeight * 3
             ) {
@@ -2683,10 +2660,6 @@
               (readable.magazineLayout
                 ? "; Magazinlayout: " + (readable.startsArticle ? "Artikelanfang" : "Fortsetzung")
                 : "");
-          if (updateDiagnostics) {
-            lastAzureAnalysis = analyzed;
-            $("dailyDownloadRaw").disabled = false;
-          }
           log(diagnostics);
           return {
             text: readable.text,
@@ -2744,7 +2717,14 @@
             redirect: "error",
           }).catch(() => {});
         }
+        // A request that hangs must not block the whole scan: give up after a while so the page is retried.
+        function withTimeout(signal, milliseconds) {
+          if (typeof AbortSignal.any !== "function" || typeof AbortSignal.timeout !== "function") return signal;
+          const timeout = AbortSignal.timeout(milliseconds);
+          return signal ? AbortSignal.any([signal, timeout]) : timeout;
+        }
         async function submitAzureDocument(image, key, signal) {
+          signal = withTimeout(signal, 45000);
           const blob = await imageBlob(image),
             analyzeUrl =
               azureEndpoint +
@@ -2813,10 +2793,11 @@
             if (job && !savedLocation) await job.remember(operationLocation);
             for (let attempt = 0; attempt < 32; attempt += 1) {
               if (attempt) await wait(750);
-              const poll = key === null ? await sehenRequest(operationLocation, { operation: "GET" }, signal) : await fetch(operationLocation, {
+              const pollSignal = withTimeout(signal, 20000),
+                poll = key === null ? await sehenRequest(operationLocation, { operation: "GET" }, pollSignal) : await fetch(operationLocation, {
                   headers: { "Ocp-Apim-Subscription-Key": key },
                   cache: "no-store",
-                  signal,
+                  signal: pollSignal,
                   redirect: "error",
                 }),
                 result = await poll.json().catch(() => null);
@@ -2857,6 +2838,7 @@
           speechActive = Boolean(active);
           speechPaused = speechActive && Boolean(paused);
           updateSpeechButton();
+          if (!speechActive && backgroundScan?.dirty) setTimeout(() => syncPartialView(backgroundScan), 0);
           if ("mediaSession" in navigator) {
             const bookAudio = bookMedia();
             try {
@@ -2982,22 +2964,100 @@
           if (current) chunks.push(current);
           return chunks;
         }
+        // Abkürzungen, die der Satztrenner nicht als Satzende behandeln soll.
+        // Die Lesung steht nur für die Sprachausgabe. Der Text auf dem Bildschirm bleibt unverändert.
+        // `final`: Die Abkürzung kann einen Satz beenden, dann bleibt der Punkt für die Sprachausgabe.
+        const speechAbbreviations = new Map([
+          ["z.b.", { spoken: "zum Beispiel" }],
+          ["d.h.", { spoken: "das heißt" }],
+          ["u.u.", { spoken: "unter Umständen" }],
+          ["z.t.", { spoken: "zum Teil" }],
+          ["u.a.", { spoken: "unter anderem", final: true }],
+          ["o.ä.", { spoken: "oder ähnliches", final: true }],
+          ["usw.", { spoken: "und so weiter", final: true }],
+          ["etc.", { spoken: "et cetera", final: true }],
+          ["bzw.", { spoken: "beziehungsweise" }],
+          ["ca.", { spoken: "circa" }],
+          ["evtl.", { spoken: "eventuell" }],
+          ["ggf.", { spoken: "gegebenenfalls" }],
+          ["inkl.", { spoken: "inklusive" }],
+          ["vgl.", { spoken: "vergleiche" }],
+          ["mio.", { spoken: "Millionen" }],
+          ["mrd.", { spoken: "Milliarden" }],
+          ["s.", { spoken: "Seite" }],
+          ["nr.", { spoken: "Nummer" }],
+          ["dr.", { spoken: "Doktor" }],
+          ["prof.", { spoken: "Professor" }],
+        ]);
+        const abbreviationPattern =
+          /(?:z\.\s?b|d\.\s?h|u\.\s?u|z\.\s?t|u\.\s?a|o\.\s?ä|usw|etc|bzw|ca|evtl|ggf|inkl|vgl|mio|mrd|prof|dr|s(?=\.\s?\d)|nr(?=\.\s?\d))\./giu;
+        function abbreviationAt(text, match) {
+          const entry = speechAbbreviations.get(match[0].toLowerCase().replace(/\s/g, ""));
+          return entry && !/[\p{L}\d.]$/u.test(text.slice(0, match.index)) ? entry : null;
+        }
+        function mergeAbbreviationSplits(parts) {
+          const merged = [];
+          for (const part of parts) {
+            const last = merged.at(-1);
+            let join = false;
+            if (last) {
+              const joined = last + " " + part;
+              for (const match of joined.matchAll(abbreviationPattern)) {
+                const end = match.index + match[0].length, entry = abbreviationAt(joined, match);
+                // Der Trenner schneidet «z. B.» mitten durch, oder die Abkürzung steht am Ende des vorigen Teils.
+                if (entry && (match.index < last.length && end > last.length ||
+                  end === last.length && (!entry.final || /^\p{Ll}/u.test(part)))) join = true;
+              }
+            }
+            if (join) merged[merged.length - 1] = last + " " + part;
+            else merged.push(part);
+          }
+          return merged;
+        }
+        // Liefert den gesprochenen Text samt Zuordnung jedes Zeichens zur Anzeige.
+        function spokenSpeechText(text) {
+          let spoken = "", from = 0;
+          const map = [];
+          const copy = (end) => {
+            for (let index = from; index < end; index++) {
+              map.push(index);
+              spoken += text[index];
+            }
+          };
+          for (const match of text.matchAll(abbreviationPattern)) {
+            const entry = abbreviationAt(text, match);
+            if (!entry) continue;
+            let replacement = /^\p{Lu}/u.test(match[0])
+              ? entry.spoken[0].toUpperCase() + entry.spoken.slice(1)
+              : entry.spoken;
+            const end = match.index + match[0].length;
+            if (entry.final && /^(?:\s*$|\s+\p{Lu})/u.test(text.slice(end))) replacement += ".";
+            copy(match.index);
+            for (const character of replacement) {
+              for (let unit = 0; unit < character.length; unit++) map.push(match.index);
+              spoken += character;
+            }
+            from = end;
+          }
+          copy(text.length);
+          return { text: spoken, map };
+        }
         function sentenceParts(text) {
           const clean = (text || "").replace(/\s+/g, " ").trim();
           if (!clean) return [];
           if (typeof Intl?.Segmenter === "function") {
-            return Array.from(
+            return mergeAbbreviationSplits(Array.from(
               new Intl.Segmenter("de", { granularity: "sentence" }).segment(
                 clean,
               ),
               (part) => part.segment.trim(),
-            ).filter(Boolean);
+            ).filter(Boolean));
           }
-          return (
+          return mergeAbbreviationSplits((
             clean.match(/[^.!?…]+(?:[.!?…]+[»”\"']?|$)/g) || [clean]
           )
             .map((part) => part.trim())
-            .filter(Boolean);
+            .filter(Boolean));
         }
         function appendSpeechSentences(node, text) {
           const parts = sentenceParts(text);
@@ -3064,10 +3124,12 @@
                 combined += "\n\n";
               } else combined += " ";
             }
-            const start = combined.length;
-            combined += segment.text;
+            const start = combined.length,
+              { text: spoken, map } = spokenSpeechText(segment.text);
+            combined += spoken;
             segments.push({
               ...segment,
+              map,
               start,
               end: combined.length,
               boundary: null,
@@ -3075,6 +3137,10 @@
             previous = segment;
           }
           return { text: combined, segments };
+        }
+        function displayedCharacterOffset(segment, offset) {
+          const local = offset - segment.start;
+          return (segment.elementOffset || 0) + (segment.map?.[local] ?? local);
         }
         function scrollToSpeechPosition(
           element,
@@ -3514,8 +3580,7 @@
                 time: Number(event.audioOffset) / 10000000,
                 offset,
                 element: segment.element,
-                characterOffset:
-                  (segment.elementOffset || 0) + offset - segment.start,
+                characterOffset: displayedCharacterOffset(segment, offset),
                 characterLength: Math.max(1, Number(event.wordLength) || 1),
               });
               boundaries.sort((a, b) => a.time - b.time);
@@ -3724,7 +3789,7 @@
           archiveDayMs = 24 * 60 * 60 * 1000;
         function archiveKeepDays() {
           const days = Number(localStorage.getItem(archiveKeepDaysKey));
-          return Number.isInteger(days) && days >= 1 && days <= 365 ? days : 2;
+          return Number.isInteger(days) && days >= 1 && days <= 365 ? days : 7;
         }
         function archiveCutoff(now = Date.now(), days = archiveKeepDays()) {
           return now - days * archiveDayMs;
@@ -3777,39 +3842,20 @@
           audio.delete(archivePinKey(id));
           audio.delete(archiveReadingKey(id));
           audio.delete(archiveReviewRange(id));
+          audio.delete(archiveOpenReviewKey(id));
+        }
+        // Marks a scan whose pages the AI has not all reviewed yet. The app retries these quietly.
+        function archiveOpenReviewKey(id) {
+          return "kiopen:" + id;
+        }
+        function clearOpenReview(id) {
+          return scanArchiveTransaction("readwrite", (_documents, audio) => audio.delete(archiveOpenReviewKey(id)));
         }
         function archiveReviewRange(id) {
           const prefix = "review:" + id + ":";
           return IDBKeyRange.bound(prefix, prefix + "\uffff");
         }
         const isArchiveReview = (id) => id.startsWith("ki-");
-        function reviewedArchiveId(entry) {
-          return archiveImportHash([entry.id, entry.createdAt, entry.reprocessedAt ?? null])
-            .then((hash) => "ki-" + hash);
-        }
-        async function readArchiveReviewPages(entry) {
-          let request;
-          await scanArchiveTransaction("readonly", (_documents, store) => {
-            request = store.getAll(archiveReviewRange(entry.id));
-          });
-          return new Map(request.result.filter(({ revision, createdAt }) =>
-            revision === (entry.reprocessedAt ?? null) && createdAt === entry.createdAt)
-            .map((page) => [page.index, page]));
-        }
-        async function saveArchiveReviewPage(entry, index, result) {
-          let saved = false;
-          await scanArchiveTransaction("readwrite", (documents, store) => {
-            const current = documents.get(entry.id);
-            current.onsuccess = () => {
-              if (!current.result || current.result.reprocessedAt !== entry.reprocessedAt ||
-                  current.result.createdAt !== entry.createdAt) return;
-              store.put({ ...result, index, revision: entry.reprocessedAt ?? null, createdAt: entry.createdAt },
-                "review:" + entry.id + ":" + index);
-              saved = true;
-            };
-          });
-          if (!saved) throw new Error("Der Eintrag wurde inzwischen geändert oder gelöscht.");
-        }
         async function readArchivedScan(id) {
           let entry, audio, pin, position;
           await scanArchiveTransaction("readonly", (documents, store) => {
@@ -4011,7 +4057,6 @@
           }
         }
         async function prepareArchiveDownload(id, button) {
-          clearArchiveDeletion();
           clearArchiveDownload();
           const generation = archiveZipGeneration;
           button.disabled = true;
@@ -4053,41 +4098,33 @@
             button.disabled = false;
           }
         }
-        function clearArchiveDeletion() {
-          $("archiveConfirmDelete").onclick = null;
-          $("archiveConfirmDelete").classList.add("hidden");
-          $("archiveCancelDelete").classList.add("hidden");
+        function confirmDeletion(title, description = "") {
+          return new Promise((resolve) => {
+            const dialog = $("deleteDialog");
+            $("deleteDialogTitle").textContent = title;
+            $("deleteDialogDescription").textContent = description;
+            dialog.returnValue = "";
+            dialog.onclose = () => resolve(dialog.returnValue === "delete");
+            dialog.showModal();
+          });
         }
-        function confirmArchiveDeletion(id, title, draft = null, expiredPin = false) {
+        async function confirmArchiveDeletion(id, title, draft = null, expiredPin = false) {
           clearArchiveDownload();
-          showArchiveStatus(expiredPin
-            ? "«" + title + "» ist älter als die Archivfrist. Anheftung lösen und endgültig löschen?"
-            : "«" + title + "» samt Fotos " +
-              (draft ? "aus dem Archiv löschen?" : "und Audio aus dem Archiv löschen?"), "warning");
-          const confirm = $("archiveConfirmDelete");
-          confirm.classList.remove("hidden");
-          $("archiveCancelDelete").classList.remove("hidden");
-          confirm.onclick = async () => {
-            clearArchiveDeletion();
-            const generation = ++archiveViewGeneration;
-            try {
-              await scanArchiveTransaction("readwrite", (documents, audio) => {
-                if (draft) deleteScanDraft(audio, draft);
-                else deleteArchivedScan(documents, audio, id);
-              });
-              if (generation === archiveViewGeneration) {
-                await openArchiveList();
-              }
-            } catch (error) {
-              if (generation === archiveViewGeneration)
-                showArchiveStatus("Scan konnte nicht gelöscht werden. " + error.message, "error");
-            }
-          };
-          confirm.focus();
-        }
-        function resetArchiveKeepConfirmation() {
-          archiveKeepPendingDays = null;
-          $("saveArchiveKeepDays").textContent = "FRIST SPEICHERN";
+          const confirmed = await confirmDeletion("«" + title + "» löschen?", expiredPin
+            ? "Der Scan ist älter als die Archivfrist. Die Anheftung wird gelöst und der Scan endgültig gelöscht."
+            : draft ? "Der Entwurf wird mit seinen Fotos gelöscht." : "Der Scan wird mit Fotos und Audio gelöscht.");
+          if (!confirmed) return;
+          const generation = ++archiveViewGeneration;
+          try {
+            await scanArchiveTransaction("readwrite", (documents, audio) => {
+              if (draft) deleteScanDraft(audio, draft);
+              else deleteArchivedScan(documents, audio, id);
+            });
+            if (generation === archiveViewGeneration) await openArchiveList();
+          } catch (error) {
+            if (generation === archiveViewGeneration)
+              showArchiveStatus("Scan konnte nicht gelöscht werden. " + error.message, "error");
+          }
         }
         function showArchiveKeepStatus(message, kind = "") {
           $("archiveKeepStatus").hidden = !message;
@@ -4099,17 +4136,13 @@
             days = input.valueAsNumber,
             previousDays = archiveKeepDays();
           if (!input.validity.valid || !Number.isInteger(days)) {
-            resetArchiveKeepConfirmation();
             showArchiveKeepStatus("Bitte eine ganze Zahl von 1 bis 365 Tagen eingeben.", "error");
             return;
           }
-          if (days < previousDays && archiveKeepPendingDays !== days) {
-            archiveKeepPendingDays = days;
-            button.textContent = "FRIST KÜRZEN UND LÖSCHEN";
-            showArchiveKeepStatus("Scans, die älter als die neue Frist sind, werden sofort gelöscht. Bestätige mit «Frist kürzen und löschen».", "warning");
-            return;
-          }
-          resetArchiveKeepConfirmation();
+          if (days < previousDays && !await confirmDeletion(
+            "Frist auf " + days + (days === 1 ? " Tag" : " Tage") + " kürzen?",
+            "Scans, die älter als die neue Frist sind, werden sofort gelöscht.",
+          )) return;
           button.disabled = true;
           try {
             localStorage.setItem(archiveKeepDaysKey, String(days));
@@ -4210,10 +4243,10 @@
             .find((block) => block.headingLevel === "title")?.text;
           return headline || text.trim().split(/\n/, 1)[0]?.slice(0, 85) || "Scan ohne erkannten Text";
         }
-        function archiveEntry(pages, text, diagnostics, id = crypto.randomUUID()) {
+        function archiveEntry(pages, text, diagnostics, id = crypto.randomUUID(), logStart = null) {
           return {
             id, createdAt: Date.now(), title: archiveTitle(pages, text), pageCount: pages.length,
-            pages, text, diagnostics, events: events.slice(-60),
+            pages, text, diagnostics, events: logStart === null ? events.slice(-200) : eventsSince(logStart),
           };
         }
         const draftKey = (id) => "draft:" + id,
@@ -4241,7 +4274,7 @@
           draft.allowTemporary = allowTemporary;
           return draft;
         }
-        async function loadScanDraft(id, completedOnly = false) {
+        async function loadScanDraft(id) {
           let draft;
           const pages = [];
           await scanArchiveTransaction("readonly", (_, store) => {
@@ -4249,8 +4282,7 @@
             request.onsuccess = () => {
               draft = request.result;
               if (!draft) return;
-              const count = completedOnly ? draft.completed : draft.pageCount;
-              for (let index = 0; index < count; index++)
+              for (let index = 0; index < draft.pageCount; index++)
                 pages.push(store.get(draftPageKey(id, index)));
             };
           });
@@ -4296,8 +4328,133 @@
           return "Azure erlaubt den nächsten Versuch frühestens am " +
             new Date(retryAt).toLocaleString("de-CH", { dateStyle: "short", timeStyle: "medium", timeZone: "Europe/Zurich" }) + ".";
         }
-        async function processScanDraft(draft, captures, signal, onPage) {
-          if (draft.retryAt > Date.now()) throw new Error(draftRetryMessage(draft.retryAt));
+        // Tells apart why a page could not be recognised: a used-up monthly quota,
+        // a short-lived rate limit or any other, general problem.
+        function scanFailureKind(error) {
+          if (error instanceof AzureDocumentLimitError)
+            return error.retryAt && error.retryAt - Date.now() > 3600000 ? "monthly" : "temporary";
+          return "general";
+        }
+        function scanFailureReason(kind) {
+          return {
+            monthly: "Das Monatskontingent für die Texterkennung ist aufgebraucht.",
+            temporary: "Der Dienst ist gerade überlastet.",
+          }[kind] || "Allgemeines Problem mit dem Dienst.";
+        }
+        function scanFailureNotice(kind, from, to) {
+          const pages = from === to ? "Seite " + from + " fehlt." : "Die Seiten " + from + " bis " + to + " fehlen.";
+          return pages + " " + scanFailureReason(kind) +
+            " Die Fotos bleiben im Archiv gespeichert und können später fortgesetzt werden.";
+        }
+        function waitUnlessAborted(milliseconds, signal) {
+          return new Promise((resolve) => {
+            const done = () => {
+              clearTimeout(timer);
+              signal?.removeEventListener("abort", done);
+              resolve();
+            }, timer = setTimeout(done, milliseconds);
+            signal?.addEventListener("abort", done, { once: true });
+          });
+        }
+        // Temporary limits and service hiccups are retried quietly. The progress view simply stays.
+        // onWait(milliseconds) tells the view about a pause before a retry, and onWait(0) when it is over.
+        async function recognizeScanPhotoPatiently(image, updateDiagnostics, signal, job, onWait = () => {}) {
+          const failures = { temporary: 0, general: 0 };
+          for (;;) {
+            try {
+              return await recognizeScanPhoto(image, updateDiagnostics, signal, job);
+            } catch (error) {
+              if (signal?.aborted) throw error;
+              const kind = scanFailureKind(error),
+                retryable = kind === "temporary" || (kind === "general" && !/\b4\d\d\b/.test(error?.message || ""));
+              if (!retryable) throw error;
+              // Each kind counts on its own, so a rate limit does not lengthen the wait after a network hiccup.
+              const attempt = failures[kind]++,
+                waitMs = error instanceof AzureDocumentLimitError && error.retryAt
+                  ? Math.min(Math.max(error.retryAt - Date.now(), 3000), 60000) : 4000 * (attempt + 1);
+              if (attempt >= (kind === "temporary" ? 8 : 2)) throw error;
+              log("Seite wird nach " + Math.round(waitMs / 1000) + " s nochmals versucht (" + kind + "): " + error.message);
+              onWait(waitMs);
+              await waitUnlessAborted(waitMs, signal);
+              onWait(0);
+            }
+          }
+        }
+        // Status texts for views without a progress circle. The AI count only shows once every page is recognised,
+        // so a wait for Azure is never mistaken for a wait for the AI.
+        function scanStatusTexts(show, total, single, plural, allRecognized = false) {
+          let current = 0;
+          const recognizing = (index) => single + " " + (index + 1) + " von " + total + " wird erkannt …";
+          return {
+            onPage: (index) => {
+              current = index;
+              show(recognizing(index));
+            },
+            onPageDone: (index) => {
+              if (index + 1 >= total) allRecognized = true;
+            },
+            onReview: (done) => {
+              if (allRecognized) show("KI-Nachkontrolle: " + done + " von " + total + " " + plural + " geprüft …");
+            },
+            onWait: (milliseconds) => show(milliseconds
+              ? single + " " + (current + 1) + " von " + total + ": Azure ist gerade ausgelastet. Die App wartet " +
+                Math.round(milliseconds / 1000) + " s und versucht es dann nochmals …"
+              : recognizing(current)),
+          };
+        }
+        // Reviews each recognised page with the AI while the next page is still being recognised.
+        // Results are applied only when all pages are done. A failed page silently keeps its Azure text.
+        function createScanReviewer(captures, signal, onProgress) {
+          const jobs = new Map(), results = new Map(), waiting = [], limit = 2,
+            enabled = Boolean(sehenAccess());
+          let active = 0, finished = 0;
+          async function review(index) {
+            if (active < limit) active++;
+            else await new Promise((resolve) => waiting.push(resolve));
+            try {
+              if (signal.aborted) return;
+              results.set(index, await reviewArchivedPage(captures[index].image, captures[index].layout));
+            } catch (error) {
+              log("KI-Nachkontrolle Seite " + (index + 1) + ": " + error.message);
+            } finally {
+              const next = waiting.shift();
+              if (next) next();
+              else active--;
+              onProgress(++finished, captures.length);
+            }
+          }
+          function start(index) {
+            const layout = captures[index]?.layout;
+            if (enabled && layout && !layout.qwenReviewed && !jobs.has(index)) jobs.set(index, review(index));
+          }
+          return {
+            start,
+            async finish() {
+              for (let index = 0; index < captures.length; index++) start(index);
+              await Promise.all(jobs.values());
+              if (signal.aborted) return { reviewed: 0, pending: false, changed: 0, rejected: 0 };
+              let changed = 0, rejected = 0;
+              for (const [index, result] of results) {
+                captures[index].layout = result.layout;
+                changed += result.changed;
+                rejected += result.rejected;
+              }
+              // Pages the AI could not check (error or limit) stay marked as open and are retried later.
+              const pending = enabled && captures.some(({ layout }) => layout && !layout.qwenReviewed);
+              return { reviewed: results.size, pending, changed, rejected };
+            },
+          };
+        }
+        async function processScanDraft(draft, captures, signal, onPage, onPageDone = () => {}, onReview = () => {}, onWait = () => {}) {
+          const reviewer = createScanReviewer(captures, signal, onReview),
+            // The entry keeps the messages since the scan or import began, or else since this run began.
+            logStart = draftLogStarts.get(draft.id) ?? logMark();
+          if (draft.retryAt > Date.now()) {
+            const limited = new AzureDocumentLimitError({ headers: new Headers() });
+            limited.retryAt = draft.retryAt;
+            limited.message = draftRetryMessage(draft.retryAt);
+            throw limited;
+          }
           try {
             for (let index = draft.completed; index < captures.length; index++) {
               if (signal.aborted) return null;
@@ -4312,12 +4469,14 @@
                   savedOperation = Boolean(location) && !draft.temporary;
                 },
               };
-              capture.layout ||= await recognizeScanPhoto(capture.image, !draft.imported, signal, job);
+              capture.layout ||= await recognizeScanPhotoPatiently(capture.image, !draft.imported, signal, job, onWait);
               // Save a successful response even if the user just closed the view.
               const { operationLocation, ...recognized } = capture;
               await updateScanDraft(draft, { completed: index + 1, retryAt: 0, limited: false }, recognized);
               if (operationLocation && (!draft.temporary || !savedOperation)) deleteAzureOperation(operationLocation);
               delete capture.operationLocation;
+              if (!signal.aborted) onPageDone(index);
+              reviewer.start(index);
             }
           } catch (error) {
             if (error instanceof AzureDocumentLimitError) {
@@ -4327,13 +4486,19 @@
             throw error;
           }
           if (signal.aborted) return null;
+          const { reviewed, pending } = await reviewer.finish();
+          if (signal.aborted) return null;
           const { pages, text, diagnostics } = prepareScanPages(captures);
           if (draft.imported && !text.trim()) {
             await updateScanDraft(draft, { noText: true });
             throw new Error("Auf den ausgewählten Fotos wurde kein Text erkannt.");
           }
           // Retention starts when a draft becomes a readable scan.
-          const entry = archiveEntry(pages, text, diagnostics, draft.id);
+          const entry = archiveEntry(pages, text, diagnostics, draft.id, logStart);
+          draftLogStarts.delete(draft.id);
+          // The title chosen after the complete AI review stays fixed when the entry is processed again.
+          if (reviewed && !pending) entry.titleLocked = true;
+          if (pending) archiveCatchUpTried.set(entry.id, Date.now());
           if (!draft.temporary) entry.sourceCommit = await archiveVersion();
           if (signal.aborted) return null;
           await writeScanDraft(draft, (documents, store) => {
@@ -4344,6 +4509,7 @@
                 return;
               }
               documents.add(entry);
+              if (pending) store.put(true, archiveOpenReviewKey(entry.id));
               deleteScanDraft(store, draft);
             };
           });
@@ -4508,189 +4674,197 @@
               ...layout, blocks: revised,
               qwenReviewed: true,
               startsArticle: layout.startsArticle || revised.some(({ headingLevel }) => headingLevel === "title"),
-              diagnostics: layout.diagnostics + "; Qwen: " + changed + " Änderungen, " + rejected + " Vorschläge verworfen",
+              diagnostics: layout.diagnostics + "; KI: " + changed + " Änderungen, " + rejected + " Vorschläge verworfen",
             },
             changed, rejected,
           };
         }
-        async function reprocessArchivedScan(id, useReview = false) {
-          if (archiveReprocessing) {
-            showArchiveStatus("Ein Scan wird bereits neu verarbeitet.");
+        // Rebuilds a scan in place: the Azure layout comes from the saved raw data, then the AI reviews the pages.
+        // With full = false only pages that the AI has not reviewed yet are processed again.
+        async function rebuildArchivedScan(id, { full, report = () => {}, logStart = logMark() }) {
+          const gone = (message) => Object.assign(new Error(message), { gone: true });
+          if (isArchiveReview(id)) throw gone("Wähle für eine Neuverarbeitung die Azure-Fassung im Archiv.");
+          const scan = await readArchivedScan(id);
+          if (!scan) throw gone("Dieser Scan ist im Archiv nicht mehr verfügbar.");
+          const { entry, audio: originalAudio } = scan,
+            hasAudio = Boolean(originalAudio?.blob?.size),
+            settings = hasAudio ? speechSettings() : null,
+            captures = [], reusedPages = [];
+          if (!entry.pages.length || entry.pages.some(({ image }) => !image))
+            throw gone("Mindestens ein Originalfoto fehlt.");
+          if (hasAudio && !sehenAccess() && !settings.key)
+            throw new Error("Bitte zuerst Azure Speech in der Verwaltung einrichten.");
+          for (const [index, page] of entry.pages.entries()) {
+            const { image } = page, number = index + 1,
+              pageLabel = "Seite " + number + " von " + entry.pages.length,
+              savedResponse = page.rawResponse ?? page.layout?.rawResponse,
+              hasAzureResult = savedResponse?.status === "succeeded" && savedResponse.analyzeResult;
+            let layout;
+            if (!full && page.layout) layout = { ...page.layout, rawResponse: savedResponse };
+            else if (hasAzureResult) {
+              report(pageLabel + " wird aus den gespeicherten Azure-Rohdaten aufbereitet …");
+              layout = await prepareAzureLayout(savedResponse, image, false);
+              reusedPages.push(number);
+            } else {
+              report(pageLabel + " wird mit Azure erkannt …");
+              try {
+                layout = await recognizeScanPhoto(image, false);
+              } catch (error) {
+                throw new Error(pageLabel + " · " + error.message, { cause: error });
+              }
+            }
+            captures.push({ image, layout });
+          }
+          // A failed page silently keeps its Azure text and stays open for the next attempt.
+          const reviewer = createScanReviewer(captures, new AbortController().signal, (done, total) =>
+              report("KI-Nachkontrolle: " + done + " von " + total + " Seiten geprüft …")),
+            { reviewed, pending, changed, rejected } = await reviewer.finish(),
+            result = { updated: false, reviewed, pending, changed, rejected, reusedPages, count: captures.length, rebuilt: null };
+          if (!full && !reviewed) {
+            if (!pending) await clearOpenReview(id);
+            return result;
+          }
+          const updated = { ...entry, ...prepareScanPages(captures) };
+          if (!updated.text?.trim()) throw new Error("Es wurde kein Text erkannt.");
+          // The title chosen after the complete AI review stays fixed.
+          if (!entry.titleLocked) {
+            updated.title = archiveTitle(updated.pages, updated.text);
+            if (reviewed && !pending) updated.titleLocked = true;
+          }
+          updated.reprocessedAt = new Date().toISOString();
+          updated.sourceCommit = await archiveVersion();
+          if (hasAudio && updated.text !== entry.text) {
+            report("Audio und Zeitmarken werden neu erzeugt …");
+            result.rebuilt = await rebuildArchiveAudio(entry, updated, originalAudio, settings);
+          }
+          // The log of earlier processing stays; the messages of this run are added (at most 400 per entry).
+          updated.events = [...(entry.events || []), ...eventsSince(logStart)].slice(-400);
+          await scanArchiveTransaction("readwrite", (documents, audio) => {
+            const current = documents.get(id),
+              pin = audio.get(archivePinKey(id)),
+              position = audio.get(archiveReadingKey(id)),
+              currentAudio = audio.get(id);
+            currentAudio.onsuccess = () => {
+              const latestAudio = currentAudio.result;
+              if (!current.result || current.result.reprocessedAt !== entry.reprocessedAt ||
+                  (!pin.result && current.result.createdAt <= archiveCutoff()) ||
+                  latestAudio?.id !== originalAudio?.id ||
+                  latestAudio?.blob?.size !== originalAudio?.blob?.size ||
+                  latestAudio?.startIndex !== originalAudio?.startIndex)
+                return;
+              documents.put(updated);
+              // A quiet catch-up keeps the reading position. The text changes only slightly, so it may move by a few sentences.
+              if (!full && position.result?.revision === (entry.reprocessedAt ?? null))
+                audio.put({ ...position.result, revision: updated.reprocessedAt }, archiveReadingKey(id));
+              if (result.rebuilt) audio.put(result.rebuilt.audio, id);
+              audio.delete(archiveReviewRange(id));
+              if (pending) audio.put(true, archiveOpenReviewKey(id));
+              else audio.delete(archiveOpenReviewKey(id));
+              result.updated = true;
+            };
+          });
+          if (!result.updated) throw new Error("Der Eintrag wurde inzwischen geändert oder gelöscht.");
+          result.reprocessedAt = updated.reprocessedAt;
+          return result;
+        }
+        async function reprocessArchivedScan(id) {
+          if (archiveReprocessing || archiveCatchUp) {
+            showArchiveStatus("Ein Scan wird gerade verarbeitet. Bitte kurz warten.");
             return;
           }
           archiveReprocessing = true;
-          $("archiveReprocess").disabled = $("archiveReview").disabled = true;
-          clearArchiveDeletion();
+          $("archiveReprocess").disabled = true;
           clearArchiveDownload();
           const generation = archiveViewGeneration,
             report = (message, kind) => {
               if (generation === archiveViewGeneration) showArchiveStatus(message, kind);
             };
           try {
-            const scan = await readArchivedScan(id);
-            if (!scan) throw new Error("Dieser Scan ist im Archiv nicht mehr verfügbar.");
-            const { entry, audio: originalAudio } = scan,
-              hasAudio = Boolean(originalAudio?.blob?.size),
-              settings = hasAudio ? speechSettings() : null,
-              captures = [], reusedPages = [];
-            let changes = 0, rejected = 0, reviewedPages = 0;
-            if (isArchiveReview(id)) throw new Error("Wähle für eine Neuverarbeitung die Azure-Fassung im Archiv.");
-            if (!entry.pages.length || entry.pages.some(({ image }) => !image))
-              throw new Error("Mindestens ein Originalfoto fehlt.");
-            const legacyReview = !isArchiveReview(id) && entry.pages.some(({ layout }) => layout?.qwenReviewed),
-              alternateId = useReview || legacyReview ? await reviewedArchiveId(entry) : null;
-            if (useReview) {
-              if (legacyReview) {
-                report("Dieser ältere Eintrag enthält bereits die KI-Fassung. Mit «Neu verarbeiten» legst du die Azure-Fassung wieder daneben an.", "warning");
-                return;
-              }
-              if (await readArchivedScan(alternateId)) {
-                report("Die KI-Fassung steht bereits als eigener Eintrag im Archiv.", "success");
-                return;
-              }
-            }
-            if (hasAudio && !sehenAccess() && !settings.key)
-              throw new Error("Bitte zuerst Azure Speech in der Verwaltung einrichten.");
-            const checkpoint = useReview ? await readArchiveReviewPages(entry) : new Map();
-            if (useReview) {
-              if (!sehenAccess()) throw new Error("Für die KI-Nachkontrolle ist der Sehen-Zugang nötig.");
-              if (entry.pages.some(({ layout }, index) => !layout?.qwenReviewed && !checkpoint.get(index)?.layout.qwenReviewed)) {
-                report("KI-Nachkontrolle wird vorbereitet …");
-                await requestArchiveReview({ operation: "status" });
-              }
-            }
-            for (const [index, page] of entry.pages.entries()) {
-              const { image } = page, number = index + 1,
-                pageLabel = "Seite " + number + " von " + entry.pages.length,
-                savedResponse = page.rawResponse ?? page.layout?.rawResponse,
-                hasAzureResult = savedResponse?.status === "succeeded" && savedResponse.analyzeResult,
-                pending = checkpoint.get(index);
-              let layout;
-              if (pending) {
-                layout = pending.layout;
-                changes += pending.changed || 0;
-                rejected += pending.rejected || 0;
-                if (layout.qwenReviewed) reviewedPages++;
-                reusedPages.push(number);
-              } else if (useReview && page.layout?.blocks?.length) {
-                layout = { ...page.layout, rawResponse: savedResponse };
-                reusedPages.push(number);
-              } else if (useReview && hasAzureResult) {
-                report(pageLabel + " wird mit den gespeicherten Azure-Rohdaten aufbereitet …");
-                layout = await prepareAzureLayout(savedResponse, image, false);
-                reusedPages.push(number);
-              } else {
-                report(pageLabel + " wird mit Azure erkannt …");
-                try {
-                  layout = await recognizeScanPhoto(image, false);
-                  if (useReview) await saveArchiveReviewPage(entry, index, { layout });
-                } catch (error) {
-                  if (!(error instanceof AzureDocumentResultError) || !hasAzureResult)
-                    throw new Error(pageLabel + " · " + error.message, { cause: error });
-                  log(pageLabel + " · " + error.message + " Gespeicherte Azure-Rohdaten werden verwendet.");
-                  report(pageLabel + " wird mit den gespeicherten Azure-Rohdaten aufbereitet …");
-                  layout = await prepareAzureLayout(savedResponse, image, false);
-                  layout.diagnostics += "; gespeicherte Azure-Rohdaten verwendet";
-                  reusedPages.push(number);
-                }
-              }
-              if (useReview && !layout.qwenReviewed) {
-                report(pageLabel + " wird mit Qwen nachgeprüft …");
-                try {
-                  const review = await reviewArchivedPage(image, layout);
-                  await saveArchiveReviewPage(entry, index, review);
-                  layout = review.layout;
-                  changes += review.changed;
-                  rejected += review.rejected;
-                  reviewedPages++;
-                } catch (error) {
-                  throw new Error(pageLabel + " · " + error.message, { cause: error });
-                }
-              }
-              captures.push({ image, layout });
-            }
-            const updated = { ...entry, ...prepareScanPages(captures) };
-            if (!updated.text?.trim()) throw new Error("Es wurde kein Text erkannt.");
-            updated.title = archiveTitle(updated.pages, updated.text);
-            const reprocessedAt = new Date().toISOString();
-            updated.reprocessedAt = reprocessedAt;
-            updated.sourceCommit = await archiveVersion();
-            if (useReview) {
-              updated.id = alternateId;
-              updated.createdAt = Date.now();
-              updated.originalCreatedAt = entry.originalCreatedAt || new Date(entry.createdAt).toISOString();
-              updated.title += " · KI";
-            }
-            const recoveredReview = legacyReview && {
-              ...entry, id: alternateId, createdAt: Date.now(),
-              originalCreatedAt: entry.originalCreatedAt || new Date(entry.createdAt).toISOString(),
-              title: entry.title + " · KI",
-            };
-            const unchangedText = useReview && updated.text === entry.text;
-            let rebuilt = null;
-            if (hasAudio && !unchangedText) {
-              report("Audio und Zeitmarken werden neu erzeugt …");
-              rebuilt = await rebuildArchiveAudio(entry, updated, originalAudio, settings);
-            }
-            updated.events = events.slice(-60);
-            let replaced = false;
-            await scanArchiveTransaction("readwrite", (documents, audio) => {
-              const current = documents.get(id),
-                alternate = alternateId && documents.getKey(alternateId),
-                pin = audio.get(archivePinKey(id)),
-                currentAudio = audio.get(id);
-              currentAudio.onsuccess = () => {
-                const latestAudio = currentAudio.result;
-                if (!current.result || current.result.reprocessedAt !== entry.reprocessedAt ||
-                    (!pin.result && current.result.createdAt <= archiveCutoff()) ||
-                    latestAudio?.id !== originalAudio?.id ||
-                    latestAudio?.blob?.size !== originalAudio?.blob?.size ||
-                    latestAudio?.startIndex !== originalAudio?.startIndex)
-                  return;
-                if (useReview) {
-                  if (alternate.result === undefined) {
-                    documents.add(updated);
-                    if (rebuilt || (unchangedText && originalAudio))
-                      audio.put(rebuilt?.audio || originalAudio, alternateId);
-                  }
-                } else {
-                  if (recoveredReview && alternate.result === undefined) {
-                    documents.add(recoveredReview);
-                    if (originalAudio) audio.put(originalAudio, alternateId);
-                  }
-                  documents.put(updated);
-                  if (rebuilt) audio.put(rebuilt.audio, id);
-                }
-                audio.delete(archiveReviewRange(id));
-                if (alternateId) {
-                  audio.put(true, archivePinKey(id));
-                  audio.put(true, archivePinKey(alternateId));
-                }
-                replaced = true;
-              };
-            });
-            if (!replaced) throw new Error("Der Eintrag wurde inzwischen geändert oder gelöscht.");
+            const logStart = logMark();
+            report("Scan wird neu verarbeitet …");
+            const result = await rebuildArchivedScan(id, { full: true, report, logStart });
             if (generation !== archiveViewGeneration) return;
-            if (useReview) archiveSelectedId = alternateId;
             const nextView = archiveViewGeneration + 1;
-            await openArchiveList();
+            await openArchiveList({ quiet: true });
             if (archiveViewGeneration === nextView) {
-              let message = useReview
-                ? "KI-Fassung separat gespeichert. " + reviewedPages + " Seiten geprüft, " + changes + " Änderungen übernommen."
-                : "Scan neu verarbeitet.";
-              if (recoveredReview) message += " Die bisherige KI-Fassung wurde separat behalten.";
-              if (rejected) message += " " + rejected + " Vorschläge verworfen.";
-              if (reusedPages.length)
-                message += " Gespeicherte Azure-Erkennung verwendet (Seiten " + reusedPages.join(", ") + ").";
-              if (rebuilt?.resetStart) message += " Das Audio beginnt jetzt am Textanfang.";
+              let message = "Scan neu verarbeitet.";
+              if (result.reviewed)
+                message += " KI: " + result.reviewed + " von " + result.count + " Seiten geprüft, " +
+                  result.changed + " Änderungen übernommen.";
+              if (result.rejected) message += " " + result.rejected + " Vorschläge verworfen.";
+              if (result.pending) message += " Die übrigen Seiten prüft die KI später automatisch.";
+              if (result.reusedPages.length)
+                message += " Gespeicherte Azure-Erkennung verwendet (Seiten " + result.reusedPages.join(", ") + ").";
+              if (result.rebuilt?.resetStart) message += " Das Audio beginnt jetzt am Textanfang.";
               showArchiveStatus(message, "success");
             }
           } catch (error) {
-            report((useReview ? "KI-Nachkontrolle" : "Neuverarbeitung") + " fehlgeschlagen. " + error.message, "error");
+            report("Neuverarbeitung fehlgeschlagen. " + error.message, "error");
             log("Scan-Archiv: " + error.message);
           } finally {
             archiveReprocessing = false;
-            $("archiveReprocess").disabled = $("archiveReview").disabled = false;
+            $("archiveReprocess").disabled = false;
+          }
+        }
+        // Runs quietly in the background when the archive or a scan is opened. It resumes unfinished scans
+        // and lets the AI check the pages it missed earlier. Errors only reach the diagnostics log.
+        // A failed attempt is repeated the next time, at the earliest ten minutes later.
+        function catchUpArchive(onlyId = null, refreshGeneration = null) {
+          if (archiveCatchUp || archiveReprocessing) return;
+          archiveCatchUp = runArchiveCatchUp(onlyId, refreshGeneration)
+            .catch((error) => log("Hintergrundarbeit im Archiv: " + error.message))
+            .finally(() => { archiveCatchUp = null; });
+        }
+        async function runArchiveCatchUp(onlyId, refreshGeneration) {
+          const due = (id) => Date.now() - (archiveCatchUpTried.get(id) || 0) > 600000;
+          let drafts, openKeys, changed = false;
+          await scanArchiveTransaction("readonly", (_documents, audio) => {
+            drafts = audio.getAll(IDBKeyRange.bound("draft:", "draft:\uffff"));
+            openKeys = audio.getAllKeys(IDBKeyRange.bound("kiopen:", "kiopen:\uffff"));
+          });
+          if (!onlyId) {
+            for (const record of drafts.result.sort((first, second) => first.createdAt - second.createdAt)) {
+              // A scan or import started by the user goes first: it stops the quiet work and Azure is not asked twice.
+              if (archiveImportRun || scanSession) break;
+              if (record.noText || record.temporary || record.retryAt > Date.now() || !due(record.id)) continue;
+              archiveCatchUpTried.set(record.id, Date.now());
+              const run = new AbortController();
+              archiveCatchUpDraft = run;
+              try {
+                const { draft, captures } = await loadScanDraft(record.id);
+                if (await processScanDraft(draft, captures, run.signal, () => {})) changed = true;
+              } catch (error) {
+                log("Entwurf automatisch fortsetzen: " + error.message);
+              } finally {
+                archiveCatchUpDraft = null;
+                // An interrupted draft is tried again the next time the archive opens.
+                if (run.signal.aborted) archiveCatchUpTried.delete(record.id);
+              }
+            }
+          }
+          if (sehenAccess()) {
+            for (const key of openKeys.result) {
+              const id = key.slice("kiopen:".length);
+              if ((onlyId && id !== onlyId) || !due(id)) continue;
+              archiveCatchUpTried.set(id, Date.now());
+              try {
+                const logStart = logMark();
+                log("Offene KI-Prüfung wird im Hintergrund nachgeholt.");
+                const result = await rebuildArchivedScan(id, { full: false, logStart });
+                if (result.updated) {
+                  changed = true;
+                  // The open reading keeps saving its position under the new version of the entry.
+                  if (activeArchivedScan?.id === id) activeArchivedScan.reprocessedAt = result.reprocessedAt;
+                }
+              } catch (error) {
+                log("KI-Nachkontrolle nachholen: " + error.message);
+                if (error.gone) await clearOpenReview(id);
+              }
+            }
+          }
+          if (changed && refreshGeneration === archiveViewGeneration) {
+            archiveReadingScroll = $("archiveEntries").closest(".book-library-panel").scrollTop;
+            await openArchiveList({ quiet: true });
           }
         }
         function archiveSpeech(scan, startIndex, audioData, boundaries) {
@@ -4725,7 +4899,7 @@
             boundaries.push({
               ...timing,
               element: segment.element,
-              characterOffset: segment.elementOffset + timing.offset - segment.start,
+              characterOffset: displayedCharacterOffset(segment, timing.offset),
             });
           }
           return boundaries;
@@ -4797,10 +4971,6 @@
         }
         async function toggleArchivePin(id) {
           const generation = archiveViewGeneration;
-          if (!$("archiveConfirmDelete").classList.contains("hidden")) {
-            clearArchiveDeletion();
-            showArchiveStatus("");
-          }
           try {
             let pinned, expiredTitle;
             await scanArchiveTransaction("readwrite", (documents, audio) => {
@@ -5101,20 +5271,32 @@
         }
         async function importArchivePhotos() {
           if (archiveImportRun || !importPhotos.length) return;
-          const run = new AbortController(), { signal } = run, photos = importPhotos;
+          archiveCatchUpDraft?.abort();
+          const run = new AbortController(), { signal } = run, photos = importPhotos, logStart = logMark();
           let draft;
           archiveImportRun = run;
           updateArchiveImport();
           try {
-            const captures = [];
-            for (const [index, photo] of photos.entries()) {
-              if (signal.aborted) return;
-              if (!photo.capture) {
-                showArchiveImportStatus("Foto " + (index + 1) + " von " + photos.length + " wird vorbereitet …");
+            const captures = [],
+              // Decoding runs off the main thread. Only the next photo decodes ahead, so memory stays small on the iPad.
+              decode = (photo) => {
+                if (!photo || photo.capture) return null;
                 const image = new Image();
                 image.src = photo.url;
+                const done = image.decode().then(() => image);
+                done.catch(() => {});
+                return done;
+              };
+            let ahead = decode(photos[0]);
+            for (const [index, photo] of photos.entries()) {
+              if (signal.aborted) return;
+              const decoding = ahead;
+              ahead = decode(photos[index + 1]);
+              if (!photo.capture) {
+                showArchiveImportStatus("Foto " + (index + 1) + " von " + photos.length + " wird vorbereitet …");
+                let image;
                 try {
-                  await image.decode();
+                  image = await decoding;
                 } catch {
                   throw new Error("«" + photo.file.name + "» konnte nicht geöffnet werden. Bitte ein lesbares Foto auswählen.");
                 }
@@ -5124,10 +5306,11 @@
               captures.push(photo.capture);
             }
             draft = await createScanDraft(captures, true);
+            draftLogStarts.set(draft.id, logStart);
             if (signal.aborted) return;
             archiveSelectedId = draft.id;
-            const entry = await processScanDraft(draft, captures, signal, (index) =>
-              showArchiveImportStatus("Foto " + (index + 1) + " von " + photos.length + " wird erkannt …"));
+            const texts = scanStatusTexts(showArchiveImportStatus, photos.length, "Foto", "Fotos"),
+              entry = await processScanDraft(draft, captures, signal, texts.onPage, texts.onPageDone, texts.onReview, texts.onWait);
             if (!entry) return;
             if (signal.aborted) return;
             clearArchiveImport();
@@ -5232,7 +5415,6 @@
           if (archiveImportRun) return;
           archiveSelectedId = id;
           clearArchiveDownload();
-          clearArchiveDeletion();
           showArchiveStatus("");
           $("archiveDraftActions").classList.add("hidden");
           for (const row of $("archiveEntries").children)
@@ -5244,15 +5426,12 @@
           $("archiveShowPhotos").onclick = () => openArchivedScan(id, true);
           $("archiveExport").onclick = (event) => prepareArchiveDownload(id, event.currentTarget);
           $("archiveReprocess").onclick = () => reprocessArchivedScan(id);
-          $("archiveReview").onclick = () => reprocessArchivedScan(id, true);
           $("archiveShowPhotos").classList.toggle("hidden", pageCount === 0);
           const canReprocess = pageCount > 0 && !isArchiveReview(id);
           $("archiveReprocess").classList.toggle("hidden", !canReprocess);
-          $("archiveReview").classList.toggle("hidden", !canReprocess);
           $("archiveDelete").onclick = () => confirmArchiveDeletion(id, title);
           $("archiveExport").disabled = false;
           $("archiveReprocess").disabled = archiveReprocessing;
-          $("archiveReview").disabled = archiveReprocessing;
           $("archivePin").onclick = async (event) => {
             const button = event.currentTarget;
             button.disabled = true;
@@ -5276,7 +5455,6 @@
           if (archiveImportRun) return;
           archiveSelectedId = draft.id;
           clearArchiveDownload();
-          clearArchiveDeletion();
           for (const row of $("archiveEntries").children)
             row.setAttribute("aria-pressed", String(row.dataset.scanId === draft.id));
           $("archiveSelectedActions").classList.add("hidden");
@@ -5292,7 +5470,10 @@
         }
         async function resumeScanDraft(id) {
           if (archiveImportRun) return;
-          clearArchiveDeletion();
+          if (archiveCatchUp) {
+            showArchiveStatus("Die App setzt Scans gerade automatisch fort. Bitte kurz warten.");
+            return;
+          }
           const run = new AbortController(), { signal } = run;
           archiveImportRun = run;
           for (const button of $("archiveDraftActions").querySelectorAll("button")) button.disabled = true;
@@ -5301,8 +5482,9 @@
             const { draft, captures } = await loadScanDraft(id);
             if (signal.aborted) return;
             if (draft.noText) await restartEmptyDraft(draft, captures);
-            await processScanDraft(draft, captures, signal, (index) =>
-              showArchiveStatus("Seite " + (index + 1) + " von " + draft.pageCount + " wird erkannt …"));
+            const texts = scanStatusTexts((text) => showArchiveStatus(text), draft.pageCount, "Seite", "Seiten",
+              draft.completed >= draft.pageCount);
+            await processScanDraft(draft, captures, signal, texts.onPage, texts.onPageDone, texts.onReview, texts.onWait);
           } catch (error) {
             message = (error.name === "AbortError" ? "Zeitlimit für die Texterkennung erreicht." : error.message) +
               " Der Entwurf bleibt gespeichert.";
@@ -5316,48 +5498,67 @@
             if (archiveViewGeneration === nextView) showArchiveStatus(message, kind);
           }
         }
+        // Opens the finished pages of an unfinished scan and recognises the rest in the background.
         async function openPartialScan(id) {
           if (archiveImportRun) return;
+          if (archiveCatchUp) {
+            showArchiveStatus("Die App setzt Scans gerade automatisch fort. Bitte kurz warten.");
+            return;
+          }
           const generation = ++archiveViewGeneration, isCurrent = () => generation === archiveViewGeneration;
           try {
-            const { draft, captures } = await loadScanDraft(id, true);
-            if (!isCurrent() || !captures.length) return;
-            const { pages, text, diagnostics } = prepareScanPages(captures);
-            if (!(await renderCapturedPages(pages, isCurrent)) || !isCurrent()) return;
-            const summary = "Teiltext · " + draft.completed + " von " + draft.pageCount + " Seiten erkannt";
-            const heading = document.createElement("h2");
-            heading.textContent = summary;
-            $("dailyOutput").prepend(heading);
-            showReadingResult({ text, diagnostics, fromArchive: true });
+            const { draft, captures } = await loadScanDraft(id);
+            if (!isCurrent() || !draft.completed) return;
+            const session = new AbortController(), count = draft.pageCount,
+              pending = (completed) => completed < count ? {
+                completed,
+                notice: (completed + 1 === count ? "Seite " + count + " wird" : "Die Seiten " + (completed + 1) + " bis " + count + " werden") +
+                  " noch erkannt.",
+              } : { completed },
+              state = startPartialView(session, captures, count, pending(draft.completed), true);
+            processScanDraft(draft, captures, session.signal, () => {},
+              (index) => requestPartialView(state, pending(index + 1)))
+              .then((entry) => {
+                if (!entry || session.signal.aborted) return;
+                requestPartialView(state, {
+                  entry,
+                  archived: { id: entry.id, createdAt: entry.createdAt, audio: null, saved: Promise.resolve(true) },
+                });
+              })
+              .catch((error) => {
+                if (session.signal.aborted) return;
+                log("Entwurf fortsetzen: " + error.message);
+                requestPartialView(state, {
+                  completed: draft.completed,
+                  notice: scanFailureNotice(scanFailureKind(error), draft.completed + 1, count),
+                });
+              });
           } catch (error) {
-            if (isCurrent()) showArchiveStatus("Teiltext konnte nicht geöffnet werden. " + error.message, "error");
+            if (isCurrent()) showArchiveStatus("Entwurf konnte nicht geöffnet werden. " + error.message, "error");
           }
         }
-        async function openArchiveList() {
+        async function openArchiveList(options) {
           stopSpeech();
           stopCamera();
           setDailyMode("archive");
           const generation = ++archiveViewGeneration;
           clearArchiveDownload();
-          clearArchiveDeletion();
           $("archiveHeading").textContent = "Archiv";
           $("archiveHeading").classList.toggle("hidden", !archiveManaged);
           $("archiveManagement").classList.toggle("hidden", !archiveManaged);
           $("archiveSelectedActions").classList.add("hidden");
           $("archiveDraftActions").classList.add("hidden");
-          $("archiveList").classList.add("hidden");
+          archivePhotoView = false;
           $("archiveEntries").replaceChildren();
           showArchiveStatus("Scans werden geladen …");
           try {
             if (generation !== archiveViewGeneration) return;
             const now = Date.now(),
-              summaries = [],
-              quickActions = !archiveManaged && $("alternativeControlSymbols").checked;
+              summaries = [];
             let pins, draftRecords;
             await purgeExpiredScans(now);
             await scanArchiveTransaction("readonly", (documents, audio) => {
-              if (archiveManaged || quickActions)
-                pins = audio.getAllKeys(IDBKeyRange.bound("pin:", "pin:\uffff"));
+              pins = audio.getAllKeys(IDBKeyRange.bound("pin:", "pin:\uffff"));
               if (archiveManaged) {
                 draftRecords = audio.getAll(IDBKeyRange.bound("draft:", "draft:\uffff"));
               }
@@ -5406,7 +5607,7 @@
                 row.textContent = title;
                 row.onclick = () => openArchivedScan(id);
               }
-              if (quickActions) {
+              if (!archiveManaged) {
                 const group = document.createElement("div"), actions = document.createElement("div"),
                   pin = $("archivePin").cloneNode(true), remove = $("archiveDelete").cloneNode(true);
                 group.className = "archive-quick-row";
@@ -5451,6 +5652,7 @@
             $("archiveEntries").closest(".book-library-panel").scrollTop = archiveReadingScroll;
             if (!archiveSelectedId)
               showArchiveStatus(summaries.length || drafts.length ? "" : "Keine Scans im Archiv.");
+            if (options?.quiet !== true) catchUpArchive(null, generation);
           } catch (error) {
             if (generation === archiveViewGeneration)
               showArchiveStatus("Archiv konnte nicht geladen werden.", "error");
@@ -5473,13 +5675,22 @@
             output.scrollTop = resumeAt.getBoundingClientRect().top - output.getBoundingClientRect().top - 4;
           updateSpeechButton();
         }
-        function showReadingResult({ text, diagnostics, rawAnalysis = null, scan = null, bookSummary = null, fromArchive = false }) {
+        // The log of the entry being read stays available after a reload. It is shown before this session's messages.
+        let shownEntryEvents = [];
+        function diagnosticLogText() {
+          const saved = shownEntryEvents, known = new Set(saved),
+            session = events.filter((line) => !known.has(line));
+          const parts = [];
+          if (saved.length) parts.push("— Protokoll des geöffneten Eintrags —", ...saved);
+          if (session.length) parts.push(saved.length ? "— Diese Sitzung —" : "", ...session);
+          return parts.filter((line, index) => line || index).join("\n");
+        }
+        function showReadingResult({ text, diagnostics, scan = null, bookSummary = null, fromArchive = false, entryEvents = [] }) {
+          shownEntryEvents = Array.isArray(entryEvents) ? entryEvents : [];
           readingText = text;
           activeArchivedScan = scan;
           activeBookSummary = bookSummary;
-          lastAzureAnalysis = rawAnalysis;
           $("dailyStructure").textContent = diagnostics;
-          $("dailyDownloadRaw").disabled = !rawAnalysis;
           $("dailySpeechError").hidden = true;
           if (fromArchive)
             archiveReadingScroll = $("archiveEntries").closest(".book-library-panel").scrollTop;
@@ -5493,8 +5704,8 @@
             return;
           }
           const generation = ++archiveViewGeneration;
+          archivePhotoView = false;
           clearArchiveDownload();
-          clearArchiveDeletion();
           showArchiveStatus("Scan wird geöffnet …");
           try {
             await pendingReadingPosition;
@@ -5510,7 +5721,7 @@
               $("archiveHeading").textContent = "Fotos · " + entry.title;
               $("archiveManagement").classList.add("hidden");
               $("archiveSelectedActions").classList.add("hidden");
-              $("archiveList").classList.remove("hidden");
+              archivePhotoView = true;
               $("archiveEntries").replaceChildren();
               entry.pages.forEach((page, index) => {
                 const image = document.createElement("img");
@@ -5528,10 +5739,9 @@
               id, createdAt: entry.createdAt, reprocessedAt: entry.reprocessedAt,
               audio, pinned, position, spokenIndex: position?.spokenIndex, saved: Promise.resolve(true),
             };
-            const rawAnalysis = !entry.pages.length ? null : entry.pages.length === 1
-              ? entry.pages[0].rawResponse
-              : { type: "multiple-pages", pages: entry.pages.map((page) => page.rawResponse) };
-            showReadingResult({ text: entry.text, diagnostics: entry.diagnostics, rawAnalysis, scan: archived, fromArchive: true });
+            showReadingResult({ text: entry.text, diagnostics: entry.diagnostics, scan: archived, fromArchive: true, entryEvents: entry.events });
+            // Missing AI checks are caught up quietly. The text under the reader only changes the next time she opens it.
+            catchUpArchive(id);
           } catch (error) {
             if (generation === archiveViewGeneration)
               showArchiveStatus("Scan konnte nicht geöffnet werden.", "error");
@@ -5704,10 +5914,18 @@
           setStatus("scanStatus", message, "success");
         }
         const pageAlignmentStorage = "sehen-page-alignment";
-        const pageAlignmentEnabled = () => localStorage.getItem(pageAlignmentStorage) !== "off";
+        // "off", "simple" (green outline only) or "edge" (also an orange warning at the frame edge).
+        // Earlier versions stored "on" for the guide: that keeps meaning the newest variant.
+        const pageAlignmentMode = () => {
+          const value = localStorage.getItem(pageAlignmentStorage);
+          return value === "off" || value === "simple" ? value : "edge";
+        };
+        const pageAlignmentEnabled = () => pageAlignmentMode() !== "off";
         async function startScan() {
           stopSpeech();
+          archiveCatchUpDraft?.abort();
           const session = new AbortController();
+          session.logStart = logMark();
           scanSession = session;
           scanCaptures = [];
           scanDraft = null;
@@ -5729,6 +5947,7 @@
           if (pageAlignmentEnabled() && typeof startPageAlignment === "function") {
             startPageAlignment(video, $("scanPageOutline"), session.signal, {
               canScan: () => !$("scanCapture").disabled,
+              edgeWarning: pageAlignmentMode() === "edge",
               announceReady: () => {
                 if (interfaceAnnouncement && !interfaceAnnouncement.paused) return false;
                 announceInterface("scan-page-ready");
@@ -5756,9 +5975,14 @@
             // The on-screen count also confirms the change when sound is unavailable.
           }
         }
+        // Spoken button and status announcements can be switched off in the administration.
+        const interfaceAnnouncementsStorage = "sehen-interface-announcements";
+        const interfaceAnnouncementsEnabled = () => localStorage.getItem(interfaceAnnouncementsStorage) !== "off";
         function playInterfaceAnnouncement(filename) {
           interfaceAnnouncement ||= new Audio();
           interfaceAnnouncement.pause();
+          if (!interfaceAnnouncementsEnabled())
+            return Promise.reject(new DOMException("Ansagen ausgeschaltet", "AbortError"));
           interfaceAnnouncement.src = new URL("capture-audio/" + filename + ".mp3?v=4", location.href).href;
           return interfaceAnnouncement.play();
         }
@@ -5912,6 +6136,86 @@
             .join("\n");
           return { pages, text, diagnostics };
         }
+        function setScanProgress(percent, label) {
+          const progress = $("scanProgress"), value = Math.max(0, Math.min(100, Math.round(percent)));
+          progress.style.setProperty("--scan-progress", String(value));
+          progress.setAttribute("aria-valuenow", String(value));
+          $("scanProgressText").textContent = label;
+        }
+        // A partly recognised scan stays readable: the finished pages show up, followed by a hint
+        // where the text breaks off. Pages that arrive later are joined to the text again.
+        function noticePage(notice) {
+          return { image: "", layout: { blocks: [{ kind: "heading", text: notice }], text: notice, diagnostics: "Hinweis" } };
+        }
+        function speechBusy() {
+          return Boolean(speechActive || speechRunResolve || cloudSpeechPlayer || cloudAudio);
+        }
+        function leaveScanView() {
+          stopCamera();
+          document.body.classList.remove("scan-open");
+          $("scan").classList.add("hidden");
+          $("daily").classList.remove("hidden");
+        }
+        function startPartialView(session, captures, count, view, fromArchive = false) {
+          const state = { session, captures, count, fromArchive, shown: false, syncing: false, dirty: false, view: null };
+          backgroundScan = state;
+          requestPartialView(state, view);
+          return state;
+        }
+        function requestPartialView(state, view) {
+          state.view = view;
+          state.dirty = true;
+          syncPartialView(state);
+        }
+        async function syncPartialView(state) {
+          if (state.syncing) return;
+          state.syncing = true;
+          try {
+            // A running or paused reading keeps its text; the update follows once it has stopped.
+            while (state.dirty && backgroundScan === state && !state.session.signal.aborted && !speechBusy()) {
+              state.dirty = false;
+              const view = state.view,
+                { pages, text, diagnostics } = view.entry || prepareScanPages(
+                  state.captures.slice(0, view.completed).concat(view.notice ? [noticePage(view.notice)] : [])),
+                output = $("dailyOutput"), top = state.shown ? output.scrollTop : 0,
+                current = () => backgroundScan === state && !state.session.signal.aborted;
+              if (!(await renderCapturedPages(pages, current)) || !current()) continue;
+              if (speechBusy()) {
+                state.dirty = true;
+                break;
+              }
+              if (!state.shown) {
+                leaveScanView();
+                showReadingResult({ text, diagnostics, fromArchive: state.fromArchive });
+                state.shown = true;
+                if (scanSession === state.session) {
+                  scanSession = null;
+                  scanRecognizing = false;
+                  $("scanProgress").classList.add("hidden");
+                  setScanProgress(0, "");
+                }
+              } else {
+                readingText = text;
+                $("dailyStructure").textContent = diagnostics;
+                output.scrollTop = top;
+                updateSpeechButton();
+              }
+              if (view.entry) {
+                activeArchivedScan = view.archived;
+                setStatus("dailyStatus", state.count + " Seiten erkannt.", "success");
+                backgroundScan = null;
+              }
+            }
+          } finally {
+            state.syncing = false;
+          }
+        }
+        function abortBackgroundScan() {
+          if (!backgroundScan) return;
+          const state = backgroundScan;
+          backgroundScan = null;
+          state.session.abort();
+        }
         async function finishScan() {
           const session = scanSession;
           if (!session || !scanCaptures.length || scanRecognizing) return;
@@ -5919,18 +6223,36 @@
           announceInterface("scan-processing");
           updateScanCaptureStatus();
           $("scanProgress").classList.remove("hidden");
-          $("scanProgress").value = 0;
+          setScanProgress(0, "");
           const captures = scanCaptures, count = captures.length;
           let stage = "Entwurf speichern", draft, entry;
           try {
             draft = scanDraft || await createScanDraft(captures, false, true);
+            if (!draftLogStarts.has(draft.id)) draftLogStarts.set(draft.id, session.logStart ?? logMark());
             if (session.signal.aborted) return;
             scanDraft = draft;
             stage = "Texterkennung";
+            // With the AI review, recognition fills the first 70 % of the pie and the review the rest.
+            const share = sehenAccess() ? 70 : 100;
+            let recognized = 0, reviewed = 0;
+            const showProgress = (index) => setScanProgress(
+              (index === undefined ? recognized : index + 0.5) / count * share + reviewed / count * (100 - share),
+              recognized < count || share === 100
+                ? Math.min(count, (index ?? recognized) + 1) + " von " + count : "KI " + reviewed + "/" + count);
             entry = await processScanDraft(draft, captures, session.signal, (index) => {
               stage = "Seite " + (index + 1) + " von " + count;
               setStatus("scanStatus", stage + " wird erkannt …");
-              $("scanProgress").value = ((index + 1) / (count + 1)) * 100;
+              showProgress(index);
+            }, (index) => {
+              recognized = index + 1;
+              if (recognized === count && share < 100) {
+                stage = "KI-Nachkontrolle";
+                setStatus("scanStatus", "Text wird mit der KI nachgeprüft …");
+              }
+              showProgress();
+            }, (done) => {
+              reviewed = done;
+              showProgress();
             });
             if (!entry || session.signal.aborted) return;
             scanDraft = null;
@@ -5940,17 +6262,10 @@
             const { pages, text: combinedText, diagnostics } = entry;
             if (!(await renderCapturedPages(pages, () => !session.signal.aborted)) ||
                 session.signal.aborted) return;
-            const rawAnalysis = count === 1 ? pages[0].rawResponse?.analyzeResult : {
-              type: "multiple-pages",
-              pages: pages.map((page) => page.rawResponse?.analyzeResult),
-            };
             const archived = draft.temporary ? null :
               { id: entry.id, createdAt: entry.createdAt, audio: null, saved: Promise.resolve(true) };
-            stopCamera();
-            document.body.classList.remove("scan-open");
-            $("scan").classList.add("hidden");
-            $("daily").classList.remove("hidden");
-            showReadingResult({ text: combinedText, diagnostics, rawAnalysis, scan: archived });
+            leaveScanView();
+            showReadingResult({ text: combinedText, diagnostics, scan: archived });
             if (draft.temporary) {
               const warning = document.createElement("p");
               warning.className = "status warning";
@@ -5962,20 +6277,31 @@
             log("Text erkannt; Seiten: " + count);
           } catch (error) {
             if (session.signal.aborted) return;
-            setStatus(
-              "scanStatus",
-              stage + ": " +
-                (error.name === "AbortError" ? "Zeitlimit erreicht." : error.message) +
-                (entry && !draft?.temporary ? " Der Text ist im Lesearchiv gespeichert."
-                  : scanDraft && !scanDraft.temporary ? " Entwurf gespeichert. In der Archivverwaltung kannst du ihn fortsetzen."
-                  : " Die Fotos bleiben für einen neuen Versuch in dieser Ansicht."),
-              "error",
-            );
+            log(stage + ": " + (error.name === "AbortError" ? "Zeitlimit erreicht." : error.message));
+            const kind = scanFailureKind(error);
+            if (draft?.completed > 0 && !draft.temporary) {
+              // Finished pages stay readable; the hint appears where the text breaks off.
+              scanCaptures = [];
+              scanDraft = null;
+              startPartialView(session, captures, count, {
+                completed: draft.completed,
+                notice: scanFailureNotice(kind, draft.completed + 1, count),
+              });
+            } else {
+              setStatus(
+                "scanStatus",
+                scanFailureReason(kind) +
+                  (entry && !draft?.temporary ? " Der Text ist im Archiv gespeichert."
+                    : scanDraft && !scanDraft.temporary ? " Die Fotos sind gesichert. Nochmals auf OK tippen."
+                    : " Nochmals auf OK tippen."),
+                "error",
+              );
+            }
           } finally {
             if (scanSession === session) {
               scanRecognizing = false;
               $("scanProgress").classList.add("hidden");
-              $("scanProgress").value = 0;
+              setScanProgress(0, "");
               updateScanCaptureControls();
               if (!scanCaptures.length) scanSession = null;
             }
@@ -6201,6 +6527,7 @@
             admin = mode === "admin",
             archive = mode === "archive";
           if (!result) {
+            abortBackgroundScan();
             $("dailySpeechError").hidden = true;
             saveReadingPosition();
             activeArchivedScan = null;
@@ -6210,7 +6537,6 @@
           if (!archive) {
             archiveViewGeneration++;
             clearArchiveDownload();
-            clearArchiveDeletion();
             $("archiveEntries").replaceChildren();
             clearArchiveImport();
           }
@@ -6221,7 +6547,7 @@
             showReadingFallbacks();
             $("adminVoiceStatus").hidden = true;
             $("adminCloudUsageStatus").hidden = true;
-          } else resetArchiveKeepConfirmation();
+          }
           if (!home) $("homeAdmin").open = false;
           $("dailyHome").classList.toggle("hidden", !home);
           $("dailyResultWorkspace").classList.toggle("hidden", !result);
@@ -6680,13 +7006,9 @@
         }
         function confirmLocalBookDeletion(book, title) {
           if (localBookWriteBusy) return;
-          const dialog = $("localBookDeleteDialog");
-          $("localBookDeleteTitle").textContent = "«" + title + "» von diesem Gerät löschen?";
-          $("localBookDeleteConfirm").onclick = () => {
-            dialog.close();
-            return removeLocalBook(book, title);
-          };
-          dialog.showModal();
+          return confirmDeletion("«" + title + "» von diesem Gerät löschen?",
+            "Die lokale Kopie wird entfernt. Die Hörposition bleibt gespeichert.")
+            .then((confirmed) => confirmed && removeLocalBook(book, title));
         }
         async function removeLocalBook(book, title) {
           if (localBookWriteBusy) return;
@@ -6758,7 +7080,6 @@
           const button = $("readingSpeed"), text = speedLabel(readingPlaybackSpeed());
           button.textContent = text;
           button.setAttribute("aria-label", "Vorlesegeschwindigkeit " + text);
-          button.classList.toggle("hidden", !$("dailyResultWorkspace").classList.contains("alternative-controls"));
         }
         function bookSpeedKey(book) {
           return "sehen-book-speed-" + book.id;
@@ -6770,12 +7091,9 @@
           setMediaPlaybackSpeed(media, bookPlaybackSpeed(book));
         }
         function updateBookSpeedControl() {
-          const button = $("bookSpeed"),
-            text = speedLabel(bookPlaybackSpeed()),
-            alternative = $("dailyBookWorkspace").classList.contains("alternative-controls");
+          const button = $("bookSpeed"), text = speedLabel(bookPlaybackSpeed());
           button.textContent = text;
           button.setAttribute("aria-label", "Wiedergabegeschwindigkeit " + text);
-          button.classList.toggle("hidden", !alternative);
           button.disabled = !currentBook || Boolean(bookNavigation);
         }
         function bookSummaryPositionKey(bookId) {
@@ -7260,7 +7578,6 @@
           archiveReadingScroll = 0;
           openArchiveList();
         };
-        $("archiveList").onclick = openArchiveList;
         $("archiveImportFiles").onchange = selectArchiveImportPhotos;
         $("archiveImportStart").onclick = importArchivePhotos;
         $("archiveTextFile").onchange = selectArchiveTextFile;
@@ -7270,20 +7587,15 @@
         $("archiveZipFolderPick").onclick = () => $("archiveZipFolder").click();
         $("archiveZipFolder").onchange = importArchiveZip;
         $("archiveClose").onclick = () => {
-          if (archiveManaged) setDailyMode("admin");
+          // The photo view is a step below the list: the arrow leads back to the list.
+          if (archivePhotoView) openArchiveList();
+          else if (archiveManaged) setDailyMode("admin");
           else closeDailyRead();
         };
         $("archiveSaveZip").onclick = () => {
           showArchiveStatus("Download angefordert. Wenn keine Datei erscheint, prüfe die Download-Funktion des Browsers oder nutze «ZIP teilen», falls verfügbar.");
         };
-        $("archiveCancelDelete").onclick = () => {
-          clearArchiveDeletion();
-          showArchiveStatus("");
-        };
-        $("archiveKeepDays").oninput = () => {
-          resetArchiveKeepConfirmation();
-          showArchiveKeepStatus("");
-        };
+        $("archiveKeepDays").oninput = () => showArchiveKeepStatus("");
         $("saveArchiveKeepDays").onclick = saveArchiveKeepDays;
         purgeExpiredScans().catch((error) => log("Scan-Archiv: " + error.message));
         $("dailyResultClose").onclick = () => {
@@ -7315,26 +7627,28 @@
           if (sentence && !window.getSelection()?.toString()) speak(sentence);
         });
         $("dailyOutput").addEventListener("scroll", scheduleReadingPositionSave, { passive: true });
-        $("dailyDownloadRaw").onclick = () => {
-          if (!lastAzureAnalysis) return;
-          const blob = new Blob([JSON.stringify(lastAzureAnalysis, null, 2)], {
-              type: "application/json",
-            }),
-            url = URL.createObjectURL(blob),
-            link = document.createElement("a");
-          link.href = url;
-          link.download = "sehen-azure-rohdaten.json";
-          link.click();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        $("adminLogSection").addEventListener("toggle", (event) => {
+          if (event.currentTarget.open) $("adminLog").textContent = diagnosticLogText() || "Noch keine Meldungen.";
+        });
+        $("adminLogCopy").onclick = async () => {
+          const status = $("adminLogStatus");
+          status.hidden = false;
+          try {
+            await navigator.clipboard.writeText(diagnosticLogText());
+            status.textContent = "Protokoll kopiert.";
+            status.className = "status success";
+          } catch {
+            status.textContent = "Kopieren nicht möglich. Markiere den Text und kopiere ihn von Hand.";
+            status.className = "status warning";
+          }
         };
         $("dailyBook").onclick = () => {
           announceInterface("open-book");
           return openActiveBook().catch(showBookError);
         };
-        const homeTextLabelsStorage = "sehen-home-text-labels";
         function fitHomeTextLabels() {
           const home = $("dailyHome");
-          if (!home.classList.contains("show-text") || !home.clientWidth || !home.clientHeight) return;
+          if (!home.clientWidth || !home.clientHeight) return;
           const tiles = Array.from(home.querySelectorAll(".home-tile"), (tile) => {
             const bounds = tile.getBoundingClientRect();
             return {
@@ -7357,52 +7671,30 @@
           home.style.setProperty("--home-text-size", smallest + "px");
         }
         new ResizeObserver(fitHomeTextLabels).observe($("dailyHome"));
-        function updateHomeTextLabels() {
-          const enabled = localStorage.getItem(homeTextLabelsStorage) === "on";
-          $("homeTextLabels").checked = enabled;
-          $("dailyHome").classList.toggle("show-text", enabled);
-          fitHomeTextLabels();
-        }
-        $("homeTextLabels").onchange = ({ currentTarget }) => {
-          localStorage.setItem(homeTextLabelsStorage, currentTarget.checked ? "on" : "off");
-          updateHomeTextLabels();
-        };
-        updateHomeTextLabels();
-        const alternativeControlSymbolsStorage = "sehen-alternative-control-symbols";
-        function updateAlternativeControlSymbols() {
-          const enabled = localStorage.getItem(alternativeControlSymbolsStorage) === "on";
-          $("alternativeControlSymbols").checked = enabled;
-          for (const icon of document.querySelectorAll(".reading-close .pictogram use"))
-            icon.setAttribute("href", enabled ? "#icon-back" : "#icon-close");
-          $("scanWorkspace").classList.toggle("alternative-controls", enabled);
-          $("dailyBookWorkspace").classList.toggle("alternative-controls", enabled);
-          $("dailyResultWorkspace").classList.toggle("alternative-controls", enabled);
-          updateBookSpeedControl();
-          updateReadingSpeedControl();
-          const anchor = enabled ? $("scanProgress") : $("scanCancel");
-          anchor.before($("scanCount").parentElement, $("scanUndo"));
-        }
-        $("alternativeControlSymbols").onchange = ({ currentTarget }) => {
-          localStorage.setItem(alternativeControlSymbolsStorage, currentTarget.checked ? "on" : "off");
-          updateAlternativeControlSymbols();
-        };
-        updateAlternativeControlSymbols();
+        updateBookSpeedControl();
+        updateReadingSpeedControl();
         function openAdministration() {
           if (!localBookWriteBusy) bookLibrary = savedBookLibrary();
           for (const section of $("dailyAdminWorkspace").querySelectorAll(".admin-grid > details"))
             section.open = false;
           setDailyMode("admin");
           $("archiveKeepDays").value = archiveKeepDays();
-          $("pageAlignmentEnabled").checked = pageAlignmentEnabled();
-          updateHomeTextLabels();
-          updateAlternativeControlSymbols();
+          // The log is filled when it is opened, so it must not stay open with old text.
+          $("adminLogSection").open = false;
+          document.querySelector('input[name="pageAlignmentMode"][value="' + pageAlignmentMode() + '"]').checked = true;
+          $("interfaceAnnouncementsEnabled").checked = interfaceAnnouncementsEnabled();
           showArchiveKeepStatus("");
           $("bookHistoryStatus").hidden = true;
           updateAdminSettingsStatus();
           updateLocalBookStatus();
         }
-        $("pageAlignmentEnabled").onchange = ({ currentTarget }) => {
-          localStorage.setItem(pageAlignmentStorage, currentTarget.checked ? "on" : "off");
+        for (const choice of document.querySelectorAll('input[name="pageAlignmentMode"]'))
+          choice.onchange = ({ currentTarget }) => {
+            if (currentTarget.checked) localStorage.setItem(pageAlignmentStorage, currentTarget.value);
+          };
+        $("interfaceAnnouncementsEnabled").onchange = ({ currentTarget }) => {
+          localStorage.setItem(interfaceAnnouncementsStorage, currentTarget.checked ? "on" : "off");
+          if (!currentTarget.checked) interfaceAnnouncement?.pause();
         };
         $("adminReleaseInfo").closest("details").addEventListener("toggle", (event) => {
           if (event.currentTarget.open) showReleaseInfo();
@@ -7413,24 +7705,18 @@
             for (const key of Object.keys(storage))
               if (key.startsWith("sehen-")) storage.removeItem(key);
         }
-        const resetDialog = $("adminResetDialog"),
-          resetConfirm = $("adminResetConfirm"),
-          resetCancel = $("adminResetCancel");
-        $("adminResetOpen").onclick = () => {
-          $("adminResetStatus").hidden = true;
-          resetDialog.showModal();
-        };
-        resetCancel.onclick = () => resetDialog.close();
-        resetDialog.oncancel = (event) => {
-          if (resetCancel.disabled) event.preventDefault();
-        };
-        resetConfirm.onclick = async () => {
-          const status = $("adminResetStatus");
+        $("adminResetOpen").onclick = async () => {
+          const status = $("adminResetStatus"), open = $("adminResetOpen");
+          status.hidden = true;
+          if (!await confirmDeletion(
+            "Alle lokalen Daten löschen?",
+            "Sehen löscht das Lesearchiv mit Fotos, Text und Audio, lokal gespeicherte Hörbücher samt Hörpositionen, Einstellungen und gespeicherte Zugangsdaten in diesem Browser. Das Löschen lässt sich nicht rückgängig machen.",
+          )) return;
           status.hidden = false;
           if (archiveImportRun || localBookWriteBusy || $("adminSettingsImport").disabled)
             return setStatus(status.id, "Warte, bis der laufende Vorgang abgeschlossen ist, und versuche es erneut.", "warning");
 
-          resetConfirm.disabled = resetCancel.disabled = true;
+          open.disabled = true;
           setStatus(status.id, "Lokale Daten werden gelöscht …");
           try {
             stopSpeech();
@@ -7447,7 +7733,7 @@
             location.reload();
           } catch (error) {
             setStatus(status.id, "Zurücksetzen fehlgeschlagen. " + error.message, "error");
-            resetConfirm.disabled = resetCancel.disabled = false;
+            open.disabled = false;
           }
         };
         document.addEventListener("click", (event) => {
@@ -7697,7 +7983,6 @@
         }
         $("adminVoiceSample").onclick = playAdminVoiceSample;
         updateAdminSettingsStatus();
-        $("localBookDeleteCancel").onclick = () => $("localBookDeleteDialog").close();
         $("localBookFolderImport").hidden = !("webkitdirectory" in $("localBookFolder"));
         if ($("localBookFolderImport").hidden) {
           $("localBookImportStatus").hidden = false;
@@ -7897,6 +8182,8 @@
         }
         $("scanCapture").onclick = captureScanPage;
         $("scanUndo").onclick = undoScanCapture;
+        $("deleteDialogConfirm").onclick = () => $("deleteDialog").close("delete");
+        $("deleteDialogCancel").onclick = () => $("deleteDialog").close();
         $("scanFinish").onclick = finishScan;
         $("scanCancel").onclick = closeScan;
         $("magnifierMinus").onclick = () => updateMagnifierZoom(-1);
